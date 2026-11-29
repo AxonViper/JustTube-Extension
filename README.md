@@ -8,9 +8,15 @@
 </p>
 
 ---
-A browser extension that makes YouTube calmer, simpler and less cluttered, while it still looks like YouTube. Highly customisable!
+A browser extension that makes YouTube calmer, simpler and less cluttered, while it still looks like YouTube. 
+
+### Highly customisable! Change the look to what you like best!
 
 I made this for myself so you may not be a fan of all my design decisions, but feel free to leave feedback on what you like.
+
+<p align="center">
+<img width="1514" height="1941" alt="JustTube-Screenshots" src="https://github.com/user-attachments/assets/dc8a1c61-b2e7-450f-97b8-d88d30f20415" />
+</p>
 
 ## Features
 
