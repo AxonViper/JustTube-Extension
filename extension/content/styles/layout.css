@@ -1,0 +1,3470 @@
+/*
+ * Layout changes: search grid, the icon rail, the profile menu, dislike counts
+ * and more.
+ */
+
+/*
+ * Selectors are listed one by one, never ending in an :is(…) list, because that
+ * list is tested on every element on the page and slows it down. `:not(jt-w…)`
+ * only adds weight: nothing is called jt-w, so it always matches.
+ */
+
+/* ---------- Search results as a grid ---------- */
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-two-column-search-results-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-two-column-search-results-renderer #primary {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-two-column-search-results-renderer #primary {
+  padding: 0 var(--jt-page-gutter) !important;
+  box-sizing: border-box;
+}
+
+/* Only the page gutter sets the edges (YouTube adds 24px of its own here). */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* YouTube loads results in batches. display: contents puts every card in one
+   grid. "Videos per row" (default 4) is the most columns, and columns are at
+   least 300px wide. */
+:root[data-jt="on"][data-jt-search-grid="on"] {
+  --jt-search-max-columns: 99; /* "Auto": as many as fit. */
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"][data-jt-columns="3"] { --jt-search-max-columns: 3; }
+:root[data-jt="on"][data-jt-search-grid="on"][data-jt-columns="4"] { --jt-search-max-columns: 4; }
+:root[data-jt="on"][data-jt-search-grid="on"][data-jt-columns="5"] { --jt-search-max-columns: 5; }
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-section-list-renderer > #contents):not(jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-shelf-renderer ytd-vertical-list-renderer > #items),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-shelf-renderer :is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #items) {
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(240px, calc((100% - (var(--jt-search-max-columns) - 1) * var(--jt-grid-gap)) / var(--jt-search-max-columns))), 1fr)
+  );
+  column-gap: var(--jt-grid-gap);
+  row-gap: var(--jt-grid-row);
+  align-items: start;
+}
+
+/* Full-width blocks (channels, shelves) would leave empty space before them.
+   Later cards move up to fill it. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents {
+  grid-auto-flow: row dense;
+  /* Spacing: 24px under the filter chips, related things 16px apart,
+     everything else a full row gap apart. */
+  padding-top: 12px !important;
+  row-gap: var(--jt-group-gap) !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #contents > :not(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #contents > ytd-channel-renderer:not(:has(~ :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]):not([data-jt-channel-extra]))):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #contents > yt-official-card-view-model:not(:has(~ :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]):not([data-jt-channel-extra]))):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #contents > yt-lockup-view-model[data-jt-channel-lockup]:not(:has(~ :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]):not([data-jt-channel-extra]))) {
+  margin-bottom: calc(var(--jt-grid-row) - var(--jt-group-gap)) !important;
+}
+
+/* Shelf titles ("Latest from Grian") sit 16px above their row, with none of
+   YouTube's extra space. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer .grid-subheader {
+  margin-top: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer #subtitle[is-empty] {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer #dismissible > #contents {
+  margin-top: var(--jt-group-gap) !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer ytd-vertical-list-renderer {
+  padding-bottom: 0 !important;
+}
+
+/* Order of the first batch: "Did you mean", the channels that match the
+   search, a shelf like "Latest from <channel>", then the results. Later
+   batches stay as they are so nothing jumps while you scroll. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > ytd-showing-results-for-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > ytd-did-you-mean-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > ytd-clarification-renderer {
+  order: -3;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > ytd-channel-renderer:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > yt-official-card-view-model:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > yt-lockup-view-model[data-jt-channel-lockup] {
+  order: -2;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer:not(ytd-item-section-renderer:has(> #contents > :is(ytd-video-renderer, yt-lockup-view-model)) ~ *) > #contents > ytd-shelf-renderer {
+  order: -1;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #contents {
+  display: contents !important;
+}
+
+/* Empty parts of each batch would become empty rows. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > :not(#contents):not(:has(*)),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > #spinner-container {
+  display: none !important;
+}
+
+/* Anything that isn't a video or playlist card takes the full row. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > :not(ytd-item-section-renderer),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer > #contents > ytd-item-section-renderer > :not(#contents),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > :not(ytd-video-renderer, ytd-playlist-renderer, yt-lockup-view-model),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model[data-jt-channel-lockup] {
+  grid-column: 1 / -1;
+}
+
+/* Only the channel that matches the search (enhance.js marks the others). */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > [data-jt-channel-extra] {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > ytd-video-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > ytd-playlist-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > ytd-channel-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer ytd-vertical-list-renderer > #items > * {
+  margin: 0 !important;
+  max-width: none !important;
+  min-width: 0;
+}
+
+/* Shelves ("Latest from <channel>", "Watch again") show one full row of
+   videos, with no "+8 more" button or arrows. enhance.js clicks "+8 more" so
+   all videos load. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(ytd-vertical-list-renderer > #more),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(:is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #left-arrow),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(:is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #right-arrow) {
+  display: none !important;
+}
+
+/* Sideways shelves ("Watch again") become a plain row. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer yt-horizontal-list-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer ytd-horizontal-list-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #scroll-outer-container,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #scroll-container {
+  display: block !important;
+  overflow: visible !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #items > * {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(ytd-vertical-list-renderer > #items),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-shelf-renderer :is(:is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer) #items) {
+  /* One row: videos that don't fit go past the right edge and are cut off.
+     The 12px margin leaves room for the hover. */
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: 300px;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-section-list-renderer ytd-shelf-renderer {
+  margin-top: 0 !important;
+}
+
+/* ---------- Channel results: banner card ---------- */
+/* One channel per row: the banner as a dark background, then the profile
+   photo, name, @handle · subscribers · videos and Subscribe on the left, and
+   the latest upload on the right. enhance.js adds the banner, video count
+   and latest upload. Until then, or with none, the card is plain. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > ytd-channel-renderer {
+  display: block !important;
+}
+
+/* Matched wherever YouTube puts the card. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] {
+  position: relative;
+  overflow: hidden !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: var(--jt-r-lg) !important;
+  /* Channels without a banner: plain dark grey. !important because YouTube
+     colours the card itself. */
+  background: var(--jt-sidebar) !important;
+  container-type: inline-size;
+}
+
+/* Nothing inside has its own background or border, since a lighter layer
+   showed as a thin line at the rounded corners. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytOfficialCardViewModelClickableHeader,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytOfficialCardViewModelHeaderLink,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model :where(yt-page-header-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelContent,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTwoColumnContainer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #content-section,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #info-section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* With a banner the card has no background, since it showed as a thin light
+   outline at the corners. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > ytd-channel-renderer:has(> .jt-channel-banner):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > yt-official-card-view-model:has(> .jt-channel-banner):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-item-section-renderer > #contents > yt-lockup-view-model[data-jt-channel-lockup]:has(> .jt-channel-banner) {
+  background: none !important;
+}
+
+/* The fade (keeps the text readable) is in the same layer as the banner, so
+   no thin line shows at the corners. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) > .jt-channel-banner {
+  position: absolute;
+  /* Made into one picture before the rounded corners cut it, so no bright
+     line shows at the corners. */
+  will-change: transform;
+  /* A bit bigger than the card, since YouTube's banners can have white along
+     their edges. */
+  inset: -8% -2%;
+  /* The fade is a bit darker than the page (--jt-banner-shade), so the card
+     always stands out. */
+  background-image:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--jt-banner-shade) 95%, transparent) 0%,
+      color-mix(in srgb, var(--jt-banner-shade) 85%, transparent) 45%,
+      color-mix(in srgb, var(--jt-banner-shade) 40%, transparent) 100%
+    ),
+    var(--jt-banner);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"][dark] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) > .jt-channel-banner {
+  /* Dark mode: the banner is a bit darker too. */
+  filter: brightness(0.8);
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #content-section {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  gap: 24px;
+  min-height: 176px;
+  margin: 0 !important;
+  padding: 24px !important; /* The same on every side. */
+  box-sizing: border-box;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section {
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(a):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section #avatar,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(yt-img-shadow):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(img):not(#jt-w) {
+  display: block;
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 !important;
+  border-radius: 50%;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #info-section {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #main-link {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #info {
+  display: block !important;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #description,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #badges {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #channel-title {
+  max-width: 100%;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #channel-title #container,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #channel-title #text-container,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #channel-title #text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #channel-title #text {
+  font-size: 2.2rem !important;
+  line-height: 2.8rem !important;
+  font-weight: 600;
+}
+
+/* "@Grian • 8.93M subscribers • 860 videos" */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #metadata {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  min-width: 0;
+  margin: 4px 0 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #metadata > * {
+  margin: 0 !important;
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+  color: var(--jt-text-2) !important;
+  white-space: nowrap;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #metadata > .jt-channel-videos::before {
+  content: "•";
+  margin-right: 6px;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #buttons {
+  flex: none !important;
+  margin: 0 !important;
+}
+
+/* Latest upload, on the right. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-channel-latest {
+  flex: 0 0 600px;
+  display: block;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: var(--jt-r-md);
+  background: color-mix(in srgb, var(--jt-bg) 80%, transparent);
+  color: var(--jt-text);
+  text-decoration: none;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-channel-latest:hover {
+  background: color-mix(in srgb, var(--jt-bg) 92%, transparent);
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-label {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.6rem;
+  color: var(--jt-text-2);
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-body {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-thumb {
+  position: relative;
+  flex: none;
+  width: 272px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--jt-r-sm);
+  background: var(--jt-surface-hover);
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-duration {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: var(--jt-r-xs);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.8rem;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2.1rem;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-meta {
+  margin-top: 4px;
+  font-size: 1.3rem;
+  line-height: 1.8rem;
+  color: var(--jt-text-2);
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-views::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: currentColor;
+  -webkit-mask: var(--jt-play-icon) center / contain no-repeat;
+  mask: var(--jt-play-icon) center / contain no-repeat;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-latest-views {
+  margin-right: 8px;
+}
+
+/* YouTube's newer channel result (yt-official-card-view-model) gets the same
+   layout: header on the left, latest upload on the right, other parts in a
+   row below. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: 24px !important; /* The same on every side. */
+  margin: 0 !important;
+  min-height: 176px;
+  box-sizing: border-box;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model > :not(.jt-channel-banner, .jt-channel-latest, .ytOfficialCardViewModelClickableHeader) {
+  grid-column: 1 / -1;
+  position: relative;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model > .ytOfficialCardViewModelClickableHeader,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model > .jt-channel-latest {
+  position: relative;
+  grid-row: 1;
+  min-width: 0;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model > .ytOfficialCardViewModelClickableHeader {
+  grid-column: 1;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model > .jt-channel-latest {
+  grid-column: 2;
+  width: 600px;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model :where(yt-page-header-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelContent {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+/* Profile photo across two rows. Name and info above Subscribe. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTwoColumnContainer {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 0;
+  align-items: center;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelLeftColumn:not(jt-w.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelRightColumn:not(jt-w.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model :is(.ytPageHeaderViewModelLeftColumn > div:not([class])) {
+  display: contents !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelHeadlineImage {
+  grid-row: 1 / span 3;
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelHeadlineImage {
+  overflow: hidden;
+  border-radius: 50% !important;
+}
+
+/* YouTube's corner radius only makes a circle at its smaller size, so it's
+   set to a circle here. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelHeadlineImage img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 50% !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTitle,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelContentMetadata {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTitle {
+  align-self: end;
+  font-size: 2.2rem !important;
+  line-height: 2.8rem !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTitle h1,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelTitle span {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelContentMetadata {
+  margin-top: 4px !important;
+  color: var(--jt-text-2) !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model yt-flexible-actions-view-model {
+  grid-column: 2;
+  align-self: start;
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+}
+
+/* Only Subscribe, since the whole card opens the channel. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelDescription:not(jt-w jt-w jt-w.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model :is(yt-flexible-actions-view-model .ytFlexibleActionsViewModelAction:has(button-view-model a[href])),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-official-card-view-model .ytPageHeaderViewModelHeadlineInfo:empty:not(jt-w jt-w jt-w) {
+  display: none !important;
+}
+
+/* YouTube's newest channel result: a yt-lockup-view-model like a video's,
+   with a profile photo instead of a thumbnail (enhance.js marks it). Same
+   layout as the other channel cards. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: 24px !important; /* The same on every side. */
+  margin: 0 !important;
+  min-height: 176px;
+  box-sizing: border-box;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] > .ytLockupViewModelHost {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 24px;
+  min-width: 0;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] > .jt-channel-latest {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: 600px;
+  min-width: 0;
+}
+
+/* Its hover would cover the whole card. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] > .ytLockupViewModelHost > yt-touch-feedback-shape {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage {
+  display: block !important;
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage yt-decorated-avatar-view-model:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage yt-avatar-shape:not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage .ytSpecAvatarShapeHost:not(jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage :is(.ytSpecAvatarShapeHost > div),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage [class*="ytSpecAvatarShapeAvatarSize"]:not(jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage img:not(.jt-w) {
+  display: block !important;
+  width: 96px !important;
+  height: 96px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage .ytSpecAvatarShapeHost,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage :where(img):not(.jt-w) {
+  overflow: hidden;
+  border-radius: 50% !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelContentImage img {
+  object-fit: cover;
+}
+
+/* Name and info above Subscribe. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupViewModelMetadata {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 14px;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] :where(yt-lockup-metadata-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelTextContainer {
+  min-width: 0;
+  max-width: 100%;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelTitle {
+  display: block !important;
+  overflow: hidden;
+  font-size: 2.2rem !important;
+  line-height: 2.8rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
+}
+
+/* The name is bold on every channel card (:not(#jt) beats the normal-weight
+   titles). */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelTitle:not(#jt),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelTitle:not(#jt) span {
+  font-weight: 600 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelTitle span {
+  font: inherit !important;
+  white-space: nowrap !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelMetadata {
+  margin: 4px 0 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytContentMetadataViewModelMetadataRow,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytContentMetadataViewModelMetadataRow > * {
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+  color: var(--jt-text-2) !important;
+}
+
+/* No description, like the other channel cards. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytContentMetadataViewModelMetadataRow:not(:first-child),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupMetadataViewModelMenuButton {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytContentMetadataViewModelMetadataRow > .jt-channel-videos::before {
+  content: "•";
+  margin: 0 4px;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] :where(lockup-attachments-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model[data-jt-channel-lockup] .ytLockupAttachmentsViewModelAttachment {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Smaller cards hide the latest upload, then shrink the profile photo. */
+@container (max-width: 960px) {
+  :root[data-jt="on"][data-jt-search-grid="on"] ytd-search :is(ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model[data-jt-channel-lockup]) .jt-channel-latest {
+    display: none;
+  }
+}
+
+@container (max-width: 480px) {
+  :root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(a):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section #avatar,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(yt-img-shadow):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-channel-renderer #avatar-section :where(img):not(#jt-w) {
+    width: 64px !important;
+    height: 64px !important;
+  }
+}
+
+/* JustTube's additions only show with the search grid on. */
+:root:not([data-jt="on"][data-jt-search-grid="on"]) .jt-channel-banner,
+:root:not([data-jt="on"][data-jt-search-grid="on"]) .jt-channel-latest,
+:root:not([data-jt="on"][data-jt-search-grid="on"]) .jt-channel-videos {
+  display: none !important;
+}
+
+/* Filter tabs (All, Videos…) line up with the grid's left edge. YouTube
+   limits this bar to 1250px, which moves it on wide screens. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search > #container > #header {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 var(--jt-page-gutter) !important;
+  box-sizing: border-box;
+}
+
+/* Hover like Home's cards: a soft rounded highlight 12px around the card
+   (YouTube gives search cards no hover). */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-playlist-renderer {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer::before,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-playlist-renderer::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: var(--jt-r-lg);
+  background: color-mix(in srgb, var(--jt-text) 7%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer:is(:hover, [data-jt-hover])::before,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-playlist-renderer:is(:hover, [data-jt-hover])::before {
+  opacity: 1;
+}
+
+/* Video cards: thumbnail on top, text below. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #dismissible {
+  flex-direction: column !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-thumbnail.ytd-video-renderer,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-thumbnail {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex: none !important;
+  margin: 0 0 12px !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :where(.text-wrapper):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #meta {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+
+/* The title fills the row so ⋮ sits at the card's right edge. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #title-wrapper h3 {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #video-title {
+  font-size: 1.6rem !important;
+  line-height: 2.2rem !important;
+  max-height: 4.4rem !important;
+  -webkit-line-clamp: 2;
+}
+
+/*
+ * Card details like Home: channel photo on the left, then the title, then
+ * "Channel ✓ ▷ 1M 2d ago". The channel name and views/age each stay on one
+ * line. If they don't fit together, views/age go on a second line.
+ */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer .text-wrapper {
+  /* width: 100% includes the photo's 48px, so ⋮ ends at the card's edge. */
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: row !important; /* YouTube makes this a column. */
+  flex: none !important; /* Sized to its content (YouTube lets it shrink to 0). */
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  position: relative;
+  min-height: 36px;
+  padding-left: 48px !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer .text-wrapper > #meta,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer .text-wrapper > #channel-info {
+  display: contents !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer .text-wrapper > :not(#meta, #channel-info) {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #channel-thumbnail,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #avatar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #channel-thumbnail yt-img-shadow,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #channel-thumbnail img {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #title-wrapper {
+  flex: 0 0 100%;
+  order: 1;
+  min-width: 0;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-channel-name#channel-name,
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #attributed-channel-name:not(jt-w) {
+  order: 2;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 4px 8px 0 0 !important;
+}
+
+/* Long names end in "…". Only the text is cut off, since cutting the box
+   around a collaboration's ✓ lifted the tick above the text. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(ytd-channel-name#channel-name #container),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(ytd-channel-name#channel-name #text-container),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(ytd-channel-name#channel-name #text),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #attributed-channel-name:not(jt-w#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(#attributed-channel-name > yt-text-view-model):not(#jt-w) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-video-meta-block {
+  order: 3;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 4px 0 0 !important;
+}
+
+/* Views and age like Home: "▷ 1M 2d ago", play icon, no dots. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-video-meta-block #metadata-line {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  column-gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-video-meta-block #metadata-line > .inline-metadata-item:not(:first-of-type)::before {
+  content: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-video-meta-block #metadata-line > .inline-metadata-item:first-of-type::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: 0 4px 0 0;
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: var(--jt-play-icon) center / contain no-repeat;
+  mask: var(--jt-play-icon) center / contain no-repeat;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-channel-name#channel-name:not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(ytd-channel-name#channel-name #text),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :is(ytd-video-meta-block #metadata-line):not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :where(ytd-video-meta-block .inline-metadata-item):not(jt-w#jt-w#jt-w) {
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+  color: var(--jt-text-2) !important;
+}
+
+/* A collaboration's photos are cut to one 36px circle. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #avatar {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #attributed-channel-name {
+  align-self: center;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Collaboration videos ("A and B") use #avatar and #attributed-channel-name
+   instead. YouTube shows and hides them. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #channel-avatar {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #attributed-channel-name {
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+  color: var(--jt-text-2) !important;
+}
+
+/* Grid cards skip the description, chapters and quality badges. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :where(.metadata-snippet-container):not(jt-w#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer :where(.metadata-snippet-container-one-line):not(jt-w#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #description-text:not(jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-expandable-metadata-renderer:not(#jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer #badges:not(jt-w),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search ytd-video-renderer ytd-badge-supported-renderer#badges {
+  display: none !important;
+}
+
+/* Playlist cards: no track list under the channel name. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model .ytContentMetadataViewModelMetadataRow:has(.ytContentMetadataViewModelSpacer),
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model :is(.ytContentMetadataViewModelMetadataRow:has(.ytContentMetadataViewModelSpacer) ~ *) {
+  display: none !important;
+}
+
+/* Playlist and mix cards: stacked like the video cards. */
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model .ytLockupViewModelHorizontal {
+  flex-direction: column !important;
+}
+
+:root[data-jt="on"][data-jt-search-grid="on"] ytd-search yt-lockup-view-model .ytLockupViewModelHorizontal .ytLockupViewModelContentImage {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 12px !important;
+}
+
+/* ---------- Sidebar: "Show more" / "Show less" reveal ---------- */
+/* YouTube switches the extra entries between display: none and block. Here
+   they stay and grow from 0 to their height as they fade in
+   (interpolate-size, browsers without it just snap). Closing does the same
+   backwards. */
+:root[data-jt="on"] ytd-guide-collapsible-entry-renderer #expanded {
+  display: block !important;
+  interpolate-size: allow-keywords;
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    height var(--jt-motion) var(--jt-ease),
+    opacity calc(var(--jt-motion) * 0.7) ease,
+    visibility 0s linear var(--jt-motion);
+}
+
+:root[data-jt="on"] ytd-guide-collapsible-entry-renderer[expanded] #expanded {
+  height: auto;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    height var(--jt-motion) var(--jt-ease),
+    opacity var(--jt-motion) ease,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-jt="on"] ytd-guide-collapsible-entry-renderer #expanded {
+    transition: none;
+  }
+}
+
+/* ---------- Small sidebar: icons only ---------- */
+
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-entry-renderer .title {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-entry-renderer {
+  padding: 0 !important;
+  margin: 0 auto !important;
+  width: 48px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+}
+
+/* Same 40px spacing and top as the full sidebar, so the icons stay in the
+   same places when one turns into the other. */
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-renderer #items {
+  padding-top: 8px !important;
+}
+
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-entry-renderer #endpoint {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border-radius: var(--jt-r-sm) !important;
+}
+
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-entry-renderer #endpoint yt-icon {
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-icon-guide="on"] ytd-mini-guide-entry-renderer:hover #endpoint {
+  background: var(--jt-surface) !important;
+}
+
+/* ---------- Profile menu: You and Create sections ---------- */
+
+/* Our rows only show once YouTube's are there, so the whole menu shows at
+   once. */
+:root[data-jt="on"] #sections:not(:has(yt-multi-page-menu-section-renderer)) > .jt-menu-section {
+  display: none !important;
+}
+
+:root[data-jt="on"] .jt-menu-section {
+  display: block;
+  padding: 8px 0;
+  border-bottom: var(--jt-line) solid var(--jt-hairline);
+}
+
+:root[data-jt="on"] .jt-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--jt-text);
+  font-size: 1.4rem;
+  line-height: 2rem;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-menu-item:hover,
+:root[data-jt="on"] .jt-menu-item:focus-visible {
+  background: var(--jt-surface);
+  outline: none;
+}
+
+:root[data-jt="on"] .jt-menu-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Profile menu as submenus (enhance.js, groupMenu) ---------- */
+/* Create, Account and Preferences are each one row with an arrow. Their
+   sections (YouTube's) fold open below. */
+
+:root[data-jt="on"] .jt-menu-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--jt-text);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 2rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-menu-group:first-of-type {
+  margin-top: 8px;
+}
+
+:root[data-jt="on"] .jt-menu-group:hover,
+:root[data-jt="on"] .jt-menu-group:focus-visible {
+  background: var(--jt-surface);
+  outline: none;
+}
+
+:root[data-jt="on"] .jt-menu-group .jt-menu-chevron {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: var(--jt-text-2);
+  transition: transform var(--jt-motion) var(--jt-ease);
+}
+
+:root[data-jt="on"] .jt-menu-group[aria-expanded="true"] .jt-menu-chevron {
+  transform: rotate(90deg);
+}
+
+/* A group's sections are folded until opened. Their dividers are hidden (the
+   groups get one divider at the end). */
+:root[data-jt="on"] #sections > [data-jt-menu-group] {
+  overflow: hidden;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border: 0 !important;
+  transition: max-height var(--jt-motion) var(--jt-ease);
+}
+
+/* The contents fade (not the section, which keeps its divider). */
+:root[data-jt="on"] #sections > [data-jt-menu-group] > * {
+  opacity: 0;
+  transition: opacity calc(var(--jt-motion) * 0.6) var(--jt-ease);
+}
+
+:root[data-jt="on"] #sections > [data-jt-menu-group][data-jt-open] > * {
+  opacity: 1;
+}
+
+:root[data-jt="on"] #sections > [data-jt-menu-group]:not([data-jt-open]) {
+  max-height: 0;
+}
+
+/* Folded from the first frame. YouTube draws the sections before enhance.js
+   tags them, which showed the full menu for a moment. These sections are
+   found by the same links the script uses, so they're never drawn open. */
+:root[data-jt="on"][data-jt-group-menu="on"] ytd-multi-page-menu-renderer:has(#header ytd-active-account-header-renderer) #sections > :where(yt-multi-page-menu-section-renderer:has(ytd-toggle-theme-compact-link-renderer, a[href*="yourdata"], a[href*="account_privacy"], a[href*="logout"], a[href*="myaccount.google"], a[href*="accounts.google"], a[href*="families.google"], a[href*="studio.youtube.com"], a[href*="paid_memberships"], a[href*="/purchases"])):not([data-jt-open], [data-jt-menu-group-end]):not(.jt-w.jt-w),
+:root[data-jt="on"][data-jt-group-menu="on"] ytd-multi-page-menu-renderer:has(#header ytd-active-account-header-renderer) #sections > .jt-menu-section[data-jt-menu="create"]:not([data-jt-open], [data-jt-menu-group-end]) {
+  max-height: 0;
+  overflow: hidden;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border: 0 !important;
+}
+
+/* Rows in an open group sit a step in from their header. */
+:root[data-jt="on"] #sections > [data-jt-menu-group] :where(tp-yt-paper-item):not(.jt-w),
+:root[data-jt="on"] #sections > [data-jt-menu-group] .jt-menu-item,
+:root[data-jt="on"] #sections > [data-jt-menu-group] :where(yt-list-item-view-model):not(.jt-w) {
+  padding-left: 28px !important;
+}
+
+/* The divider under the groups (on the last section, which keeps it even
+   when folded). */
+:root[data-jt="on"] #sections > [data-jt-menu-group][data-jt-menu-group-end] {
+  box-sizing: content-box;
+  padding-top: 0 !important;
+  padding-bottom: 8px !important;
+  border-bottom: var(--jt-line) solid var(--jt-hairline) !important;
+}
+
+/* ---------- Profile menu header: icon buttons ---------- */
+/* "View your channel" and "Switch account" as two icon buttons on the right
+   of the account header (enhance.js), each with a tooltip. The text link is
+   hidden. */
+:root[data-jt="on"] [data-jt-compact-header] {
+  position: relative;
+  padding-right: 96px !important;
+}
+
+:root[data-jt="on"] [data-jt-compact-header] [data-jt-hidden-link] {
+  display: none !important;
+}
+
+:root[data-jt="on"] .jt-account-actions {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+:root[data-jt="on"] .jt-account-action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--jt-text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-account-action[hidden] {
+  display: none;
+}
+
+:root[data-jt="on"] .jt-account-action:is(:hover, :focus-visible) {
+  background: var(--jt-surface-hover);
+  outline: none;
+}
+
+:root[data-jt="on"] .jt-account-action .jt-menu-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Tooltip under the button, lined up on the right so it stays inside the
+   menu. */
+:root[data-jt="on"] .jt-account-action::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: var(--jt-r-xs);
+  background: var(--jt-text);
+  color: var(--jt-bg);
+  font-size: 1.2rem;
+  line-height: 1.6rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease 300ms;
+}
+
+:root[data-jt="on"] .jt-account-action:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+/* Tooltip for icons without a name (enhance.js): beside the small sidebar's
+   entries, or under top-bar icons. The same pill as above. */
+.jt-tip {
+  position: fixed;
+  z-index: 2400;
+  padding: 4px 8px;
+  border-radius: var(--jt-r-xs, 4px);
+  background: var(--jt-text, #f1f1f1);
+  color: var(--jt-bg, #0f0f0f);
+  font: 400 1.2rem/1.6rem "Roboto", "Arial", sans-serif;
+  font-family: inherit;
+  white-space: nowrap;
+  translate: 0 -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.jt-tip[data-show] {
+  opacity: 1;
+}
+
+/* Under top-bar icons it's placed by its top edge. */
+.jt-tip[data-below] {
+  translate: 0 0;
+}
+
+/* YouTube's top-bar tooltips: JustTube's replace them. */
+:root[data-jt="on"] ytd-masthead :where(tp-yt-paper-tooltip):not(#jt-w.jt-w),
+:root[data-jt="on"] ytd-masthead :where(yt-tooltip):not(#jt-w.jt-w),
+:root[data-jt="on"] ytd-masthead #tooltip.tp-yt-paper-tooltip {
+  display: none !important;
+}
+
+:root:not([data-jt="on"]) .jt-tip {
+  display: none;
+}
+
+/* ---------- Dislike count ---------- */
+
+:root[data-jt="on"] dislike-button-view-model button:has(.jt-dislike-count) {
+  width: auto !important;
+  padding: 0 14px 0 10px !important;
+  gap: 6px;
+}
+
+:root[data-jt="on"] .jt-dislike-count {
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 3.6rem;
+  white-space: nowrap;
+}
+
+/* Like/dislike bar: a 3px bar under the Like | Dislike pill. Likes in the
+   text colour, the rest grey. */
+:root[data-jt="on"] segmented-like-dislike-button-view-model:has(> .jt-ratio) {
+  position: relative;
+}
+
+/* YouTube cuts off the button row at 36px. This lets it draw 8px past that
+   for the bar. */
+:root[data-jt="on"] ytd-menu-renderer:has(.jt-ratio) {
+  overflow: clip !important;
+  overflow-clip-margin: 8px;
+}
+
+:root[data-jt="on"] .jt-ratio {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -7px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--jt-hairline-strong);
+  pointer-events: auto;
+}
+
+:root[data-jt="on"] .jt-ratio > div {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--jt-text-2);
+  transition: width 400ms var(--jt-ease);
+}
+
+/* ---------- Sidebar: a real panel, with animation ---------- */
+
+/* Its own background, so it looks like a sidebar and not part of the page. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content,
+:root[data-jt="on"] ytd-mini-guide-renderer {
+  background: var(--jt-sidebar) !important;
+}
+
+/* The line between sidebar and page. It's fixed (so scrolling past the top
+   can't open a gap) and slides with the sidebar. */
+:root[data-jt="on"] ytd-app:is([guide-persistent-and-visible], [mini-guide-visible])::after {
+  content: "";
+  position: fixed;
+  z-index: 2025;
+  top: 56px;
+  bottom: 0;
+  left: 240px;
+  width: var(--jt-line);
+  background: var(--jt-hairline);
+  pointer-events: none;
+  transition: left var(--jt-motion) var(--jt-ease);
+}
+
+:root[data-jt="on"] ytd-app[mini-guide-visible]::after {
+  left: 72px;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer[active] tp-yt-paper-item {
+  background: var(--jt-surface-hover) !important;
+}
+
+/*
+ * Opening and closing the sidebar.
+ *
+ * YouTube normally switches between the full sidebar and a separate icon bar
+ * with only Home, Shorts, Subscriptions and You. JustTube keeps the full
+ * sidebar: closing it shrinks it to a 72px icon rail (clip-path), so every icon
+ * stays in the same place. Labels fade, highlights shrink to the icon, and the
+ * page slides across (motion.js).
+ */
+/* The page moves to its new place at once and slides there with a transform
+   (motion.js), which is faster than animating its margin. */
+:root[data-jt="on"] ytd-app ytd-page-manager {
+  transition: none !important;
+}
+
+/* Docked sidebar: never hidden, only cut down. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide {
+  visibility: visible !important;
+  transition: none !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #contentContainer {
+  transform: none !important;
+  visibility: visible !important;
+  clip-path: inset(0 calc(100% - var(--ytd-persistent-guide-width, 240px)) 0 0);
+  transition: clip-path var(--jt-motion) var(--jt-ease) !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #contentContainer {
+  clip-path: inset(0 calc(100% - var(--ytd-mini-guide-width, 72px)) 0 0);
+}
+
+/* The rail is the sidebar now, so YouTube's icon bar isn't needed while it's
+   docked (it still shows in overlay mode). */
+/* YouTube only builds the full sidebar the first time it's opened, so until
+   then its icon bar is the rail. */
+:root[data-jt="on"] ytd-mini-guide-entry-renderer #endpoint:has(> .jt-mini-subs-icon) > :where(yt-icon):not(.jt-w),
+:root[data-jt="on"] ytd-mini-guide-entry-renderer #endpoint:has(> .jt-mini-subs-icon) > .guide-icon {
+  display: none !important;
+}
+
+:root[data-jt="on"] ytd-mini-guide-entry-renderer .jt-mini-subs-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+:root[data-jt="on"][data-jt-guide-docked] ytd-mini-guide-renderer {
+  display: none !important;
+}
+
+/* Highlights and hovers shrink to the icon as the sidebar closes. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content :where(ytd-guide-entry-renderer tp-yt-paper-item):not(.jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content .jt-guide-entry {
+  max-width: 204px;
+  box-sizing: border-box;
+  transition: max-width var(--jt-motion) var(--jt-ease), background-color 150ms ease !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content :where(ytd-guide-entry-renderer tp-yt-paper-item):not(.jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content .jt-guide-entry {
+  max-width: 48px;
+}
+
+/* The whole entry is cut to that box too, so YouTube's full-width hover
+   can't show beside the icon. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer {
+  max-width: 204px;
+  border-radius: var(--jt-r-sm);
+  overflow: hidden;
+  transition: max-width var(--jt-motion) var(--jt-ease);
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content ytd-guide-entry-renderer {
+  max-width: 48px;
+}
+
+/* Icons and photos keep their size while the entry shrinks. The label gets
+   cut off. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item {
+  overflow: hidden;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > :where(yt-icon):not(#jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > :where(yt-img-shadow):not(#jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > :where(.guide-icon):not(#jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > #guide-icon,
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > #img {
+  flex-shrink: 0 !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > .title,
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > :where(yt-formatted-string):not(.jt-w) {
+  min-width: 0;
+}
+
+/* The rail scrolls with no scrollbar. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-inner-content {
+  scrollbar-width: none;
+}
+
+/* YouTube's dark layer behind an overlay sidebar isn't needed while docked,
+   and it would block hover on the cards. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #scrim {
+  display: none !important;
+}
+
+/* The docked sidebar's outer box covers the whole window. Only its content
+   catches the pointer. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide {
+  pointer-events: none !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #contentContainer {
+  pointer-events: auto !important;
+}
+
+/* YouTube undocks the sidebar for a moment while changing pages, which drew
+   a dark bar over ☰ and the logo. In rail mode it stays under the top bar
+   with no header. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #header {
+  display: none !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([persistent]) {
+  top: var(--ytd-masthead-height, 56px) !important;
+  bottom: 0 !important;
+  height: auto !important;
+  z-index: 2021 !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([persistent]) #contentContainer {
+  top: 0 !important;
+  bottom: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #header::after {
+  box-shadow: none !important;
+}
+
+/* Overlay sidebar (watch page, narrow windows): the same slide, smoother. */
+:root[data-jt="on"]:not([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide #contentContainer {
+  transition: transform var(--jt-motion) var(--jt-ease) !important;
+}
+
+:root[data-jt="on"]:not([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide {
+  transition: visibility 0s linear var(--jt-motion) !important;
+}
+
+:root[data-jt="on"]:not([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide[opened] {
+  transition: visibility 0s linear 0s !important;
+}
+
+/* Text that would show in the 72px rail fades out on close and back on open. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content #guide-section-title:not(jt-w),
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content :is(ytd-guide-collapsible-section-entry-renderer #header-entry),
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content :where([data-jt-channels-header]):not(jt-w#jt-w),
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-signin-promo-renderer:not(#jt-w),
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content :where(.jt-guide-entry span):not(jt-w#jt-w) {
+  transition: opacity calc(var(--jt-motion) * 0.6) var(--jt-ease);
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content #guide-section-title:not(jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content :is(ytd-guide-collapsible-section-entry-renderer #header-entry),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content :where([data-jt-channels-header]):not(jt-w#jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content ytd-guide-signin-promo-renderer:not(#jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) #guide-content :where(.jt-guide-entry span):not(jt-w#jt-w) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Search box: one fixed size ---------- */
+/* The same width whether you're typing or not. */
+
+:root[data-jt="on"] ytd-masthead #center {
+  flex: 0 1 640px !important;
+  justify-content: center !important;
+}
+
+/* YouTube's search box can change width on focus. Here it fills the same
+   space with no animation. */
+:root[data-jt="on"] ytd-masthead :where(yt-searchbox):not(.jt-w),
+:root[data-jt="on"] ytd-masthead :where(ytd-searchbox):not(.jt-w),
+:root[data-jt="on"] ytd-masthead .ytSearchboxComponentHost,
+:root[data-jt="on"] ytd-masthead .ytSearchboxComponentHostIsFocused {
+  max-width: none !important;
+  transition: none !important;
+}
+
+/* A "/" key at the end of the search box, so you can find the shortcut
+   (enhance.js). It hides when the box has text (the X then sits there) or is
+   focused. Spacing: 10px from the box's right edge, 8px from the X. */
+:root[data-jt="on"] ytd-masthead .ytSearchboxComponentInputBox {
+  display: flex;
+  align-items: center;
+  padding-right: 10px !important;
+}
+
+:root[data-jt="on"] ytd-masthead .ytSearchboxComponentInputBox::after {
+  content: "/";
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  overflow: hidden;
+  border: var(--jt-line) solid var(--jt-hairline-strong);
+  border-radius: var(--jt-r-xs);
+  color: var(--jt-text-2);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  transition: width 150ms ease, margin-left 150ms ease, opacity 150ms ease, border-width 150ms ease;
+}
+
+:root[data-jt="on"] ytd-masthead :is(.ytSearchboxComponentHostIsFocused, yt-searchbox:focus-within) .ytSearchboxComponentInputBox::after,
+:root[data-jt="on"] ytd-masthead .ytSearchboxComponentInputBox:has(input.ytSearchboxComponentInput:not(:placeholder-shown))::after {
+  width: 0;
+  margin-left: 0;
+  border-width: 0;
+  opacity: 0;
+}
+
+/* ---------- Channel Videos tab: sort chips ---------- */
+/* Channels with members-only videos put Latest / Popular / Oldest in a
+   dropdown. channel-page.js shows them as chips (and hides the dropdown),
+   styled like YouTube's chips. The chips line up with the first card. */
+:root[data-jt="on"] ytd-browse[page-subtype="channels"] chip-bar-view-model {
+  padding-left: 0 !important;
+}
+
+:root[data-jt="on"] [data-jt-sort-dropdown] {
+  display: none !important;
+}
+
+.jt-sort-chips {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  margin-right: 12px;
+}
+
+:root:not([data-jt="on"]) .jt-sort-chips {
+  display: none;
+}
+
+.jt-sort-chip {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--jt-r-sm, 8px);
+  background: var(--jt-surface, rgba(255, 255, 255, 0.1));
+  color: var(--jt-text, inherit);
+  font: 500 1.4rem/2rem "Roboto", "Arial", sans-serif;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jt-sort-chip:hover {
+  background: var(--jt-surface-hover, rgba(255, 255, 255, 0.2));
+}
+
+.jt-sort-chip[aria-selected="true"] {
+  background: var(--jt-text);
+  color: var(--jt-bg);
+}
+
+/* The sort menu stays invisible while a chip picks its option. */
+:root[data-jt-sorting] ytd-popup-container tp-yt-iron-dropdown,
+:root[data-jt-sorting] ytd-popup-container yt-sheet-view-model,
+:root[data-jt-sorting] ytd-popup-container tp-yt-iron-overlay-backdrop {
+  opacity: 0 !important;
+}
+
+/* ---------- Loading cards line up with the grid ---------- */
+
+/* When JustTube hides cards, the last row can be part empty. The loading
+   cards start on their own row instead of filling that gap. */
+:root[data-jt="on"] ytd-rich-grid-renderer > #contents > ytd-continuation-item-renderer {
+  flex-basis: 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Channel grids have no margin on their first column, so the loading cards
+   move left by half a gap to sit over the real ones. */
+:root[data-jt="on"] ytd-browse:not([page-subtype="home"], [page-subtype="subscriptions"]) ytd-ghost-grid-renderer .ghost-grid {
+  position: relative;
+  left: calc(var(--ytd-rich-grid-item-margin) / -2);
+}
+
+:root[data-jt="on"] ytd-ghost-grid-renderer .ghost-card {
+  margin-bottom: var(--jt-grid-row) !important;
+}
+
+:root[data-jt="on"] ytd-ghost-grid-renderer .rich-thumbnail {
+  border-radius: var(--jt-r-md) !important;
+}
+
+:root[data-jt="on"] ytd-ghost-grid-renderer .skeleton-bg-color {
+  background-color: var(--jt-surface) !important;
+}
+
+/* ---------- "Subscriptions" sidebar button ---------- */
+
+:root[data-jt="on"] .jt-guide-entry {
+  display: flex;
+  margin-right: 12px; /* Same width as YouTube's entries. */
+  align-items: center;
+  gap: 24px;
+  height: var(--jt-guide-item);
+  padding: 0 12px;
+  border-radius: var(--jt-r-sm);
+  color: var(--jt-text);
+  font-size: 1.4rem;
+  line-height: 2rem;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-guide-entry:hover {
+  background: var(--jt-surface);
+}
+
+:root[data-jt="on"] .jt-guide-entry.jt-active {
+  background: var(--jt-surface-hover);
+  font-weight: 500;
+}
+
+:root[data-jt="on"] .jt-guide-entry .jt-menu-icon {
+  stroke-width: 1.7;
+}
+
+
+:root[data-jt="on"] .jt-menu-icon {
+  flex: none;
+  width: 24px !important;
+  height: 24px !important;
+}
+
+:root[data-jt="on"] .jt-yt-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* ---------- Rounded play icon before view counts ---------- */
+
+:root[data-jt="on"] .ytContentMetadataViewModelMetadataRow > .ytContentMetadataViewModelLeadingIcon {
+  width: 13px !important;
+  height: 13px !important;
+  background: currentColor;
+  -webkit-mask: var(--jt-play-icon) center / contain no-repeat;
+  mask: var(--jt-play-icon) center / contain no-repeat;
+}
+
+:root[data-jt="on"] .ytContentMetadataViewModelMetadataRow > .ytContentMetadataViewModelLeadingIcon > * {
+  visibility: hidden;
+}
+
+/* ---------- Sidebar highlights: only the icon-sized box ---------- */
+/* YouTube colours the link at once on hover while our highlight fades in,
+   which flashed a different shade. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer #endpoint {
+  background: transparent !important;
+}
+
+/* YouTube also colours the full-width entry, which showed past the highlight
+   in the rail. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer {
+  background: transparent !important;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer yt-interaction {
+  display: none !important;
+}
+
+/* ---------- Closed rail: one "Channels" icon instead of every channel ---------- */
+
+/* YouTube draws a divider above a group that isn't first in its list. Our
+   heading is above the channel group, so it's removed. */
+:root[data-jt="on"] [data-jt-channels-section] #items > ytd-guide-collapsible-section-entry-renderer {
+  border-top: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* As the sidebar closes, each channel entry (and "Show more" and our
+   heading) folds away, and one Channels icon opens in their place. The limit
+   is a bit taller than an entry, so nothing gets cut off while open. */
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide [data-jt-channels-section] :where(ytd-guide-entry-renderer):not(.jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide [data-jt-channels-section] .jt-channels-heading {
+  max-height: calc(var(--jt-guide-item) + 8px);
+  overflow: hidden;
+  transition: max-height var(--jt-motion) var(--jt-ease), opacity calc(var(--jt-motion) * 0.6) var(--jt-ease);
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) [data-jt-channels-section] :where(ytd-guide-entry-renderer):not(.jt-w),
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) [data-jt-channels-section] .jt-channels-heading {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-jt="on"] .jt-channels-rail-entry {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: max-height var(--jt-motion) var(--jt-ease), opacity var(--jt-motion) var(--jt-ease), background-color 150ms ease !important;
+}
+
+:root[data-jt="on"]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) .jt-channels-rail-entry {
+  max-height: 40px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* All its transitions are here, since the general sidebar entry rule would
+   make it pop in. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content .jt-guide-entry.jt-channels-rail-entry.jt-channels-rail-entry {
+  transition:
+    max-width var(--jt-motion) var(--jt-ease),
+    max-height var(--jt-motion) var(--jt-ease),
+    opacity var(--jt-motion) var(--jt-ease),
+    background-color 150ms ease !important;
+}
+
+/* With the channel list folded there's nothing to fold away, so the Channels
+   icon fades in over the heading as the heading fades out. */
+:root[data-jt="on"][data-jt-channels-collapsed] tp-yt-app-drawer#guide [data-jt-channels-section] #items {
+  position: relative;
+}
+
+:root[data-jt="on"][data-jt-channels-collapsed] tp-yt-app-drawer#guide [data-jt-channels-section] .jt-channels-rail-entry {
+  position: absolute;
+  top: var(--jt-channels-heading-top, 0px);
+  left: 0;
+  right: 0;
+  max-height: 40px;
+}
+
+:root[data-jt="on"][data-jt-channels-collapsed]:is([data-jt-rail], [data-jt-peek], [data-jt-peek-closing]) tp-yt-app-drawer#guide:not([opened]) [data-jt-channels-section] .jt-channels-heading {
+  max-height: calc(var(--jt-guide-item) + 8px);
+}
+
+/* ---------- Profile menu and other menus fade in ---------- */
+
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown ytd-multi-page-menu-renderer {
+  transform-origin: top right;
+  animation: jt-menu-in 180ms var(--jt-ease) both;
+}
+
+@keyframes jt-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown ytd-multi-page-menu-renderer {
+    animation: none;
+  }
+}
+
+/* ---------- Notifications menu: minimal ---------- */
+/* Always on. A smaller panel, a quiet header, and rows with a 32px photo, a
+   two-line message, a small time and a small thumbnail. Read notifications
+   are grey, unread ones have full colour and a small red dot. ⋮ only shows
+   on the row you point at, and the whole row highlights. */
+:root[data-jt="on"] ytd-multi-page-menu-renderer[menu-style="multi-page-menu-style-type-notifications"] {
+  width: 400px !important;
+  height: min(560px, calc(100vh - 96px)) !important;
+}
+
+:root[data-jt="on"] ytd-multi-page-menu-renderer[menu-style="multi-page-menu-style-type-notifications"] ytd-simple-menu-header-renderer {
+  min-height: 52px;
+  background: transparent !important;
+  border-bottom: var(--jt-line) solid var(--jt-hairline) !important;
+}
+
+:root[data-jt="on"] ytd-multi-page-menu-renderer[menu-style="multi-page-menu-style-type-notifications"] ytd-simple-menu-header-renderer h2 {
+  /* Lines up with the photos: 8px row inset + 16px dot gutter. */
+  margin-left: 24px !important;
+  font-size: 1.6rem !important;
+  font-weight: 500 !important;
+  line-height: 2.4rem !important;
+}
+
+:root[data-jt="on"] ytd-multi-page-menu-renderer[menu-style="multi-page-menu-style-type-notifications"] ytd-simple-menu-header-renderer #buttons {
+  margin-right: 8px;
+  color: var(--jt-text-2);
+}
+
+:root[data-jt="on"] ytd-notification-renderer {
+  align-items: center;
+  padding: 12px 8px 12px 0 !important;
+  border-radius: var(--jt-r-sm);
+  margin: 0 8px;
+}
+
+:root[data-jt="on"] ytd-notification-renderer:hover {
+  background: var(--jt-surface);
+}
+
+:root[data-jt="on"] ytd-notification-renderer a.yt-simple-endpoint {
+  align-items: center;
+  margin-right: 32px !important;
+}
+
+/* Unread: a 6px red dot in the 16px gutter, level with the middle of the
+   photo. */
+:root[data-jt="on"] ytd-notification-renderer #new {
+  flex: none;
+  align-self: flex-start;
+  width: 6px !important;
+  height: 6px !important;
+  margin: 15px 5px 0 !important;
+  border-radius: 50% !important;
+}
+
+:root[data-jt="on"] ytd-notification-renderer.unread #new {
+  background: var(--jt-accent) !important;
+}
+
+:root[data-jt="on"] ytd-notification-renderer #avatar,
+:root[data-jt="on"] ytd-notification-renderer .icon-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  margin-right: 12px !important;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+:root[data-jt="on"] ytd-notification-renderer #avatar img {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+:root[data-jt="on"] ytd-notification-renderer .message {
+  margin-bottom: 2px !important;
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+  -webkit-line-clamp: 2 !important;
+}
+
+/* Already read: quieter text. */
+:root[data-jt="on"] ytd-notification-renderer:not(.unread) .message {
+  color: var(--jt-text-2);
+}
+
+:root[data-jt="on"] ytd-notification-renderer .metadata {
+  color: var(--jt-text-3) !important;
+  font-size: 1.2rem !important;
+  line-height: 1.6rem !important;
+}
+
+:root[data-jt="on"] ytd-notification-renderer .thumbnail-container {
+  width: 72px !important;
+  height: 40px !important;
+  margin: 0 0 0 12px !important;
+  border-radius: 6px !important;
+}
+
+/* ⋮ only on the row you're on (or tabbed to). */
+:root[data-jt="on"] ytd-notification-renderer ytd-menu-renderer {
+  top: 50% !important;
+  right: 4px !important;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+:root[data-jt="on"] ytd-notification-renderer:is(:hover, :focus-within) ytd-menu-renderer {
+  opacity: 1;
+}
+
+/* ---------- Watch later and Liked videos: a grid like Home ---------- */
+/* The videos become Home-style cards in columns (at most "Videos per row"),
+   each with its ⋮ menu, under a small header row. Other playlists and
+   History stay the same (enhance.js sets data-jt-page). */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] {
+  --jt-playlist-max-columns: 4;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"][data-jt-columns="3"] ytd-browse[page-subtype="playlist"] { --jt-playlist-max-columns: 3; }
+:root[data-jt="on"][data-jt-page="playlist-grid"][data-jt-columns="5"] ytd-browse[page-subtype="playlist"] { --jt-playlist-max-columns: 5; }
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-section-list-renderer yt-item-section-renderer > #contents {
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(240px, calc((100% - (var(--jt-playlist-max-columns) - 1) * var(--jt-grid-gap)) / var(--jt-playlist-max-columns))), 1fr)
+  );
+  column-gap: var(--jt-grid-gap);
+  row-gap: var(--jt-grid-row);
+  align-items: start;
+}
+
+/* Anything that isn't a video (the loading spinner…) takes a whole row. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-section-list-renderer yt-item-section-renderer > #contents > :not(:has(> yt-lockup-view-model)) {
+  grid-column: 1 / -1;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-section-list-renderer yt-item-section-renderer > #contents > * {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* Card: thumbnail on top, details below. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model .ytLockupViewModelHorizontal {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model .ytLockupViewModelContentImage {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+}
+
+/* YouTube's thumbnail keeps its 16:9 shape. It only needs the width. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model yt-thumbnail-view-model {
+  width: 100% !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model .ytLockupViewModelMetadata,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model :where(yt-lockup-metadata-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model .ytLockupMetadataViewModelTextContainer {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model yt-lockup-metadata-view-model {
+  display: flex !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-item-section-renderer yt-lockup-view-model .ytLockupMetadataViewModelTextContainer {
+  flex: 1 1 auto;
+}
+
+/* Header: instead of YouTube's tall panel on the left, one small row across
+   the top with a small thumbnail, title, details and the same buttons (Play
+   all, Shuffle, ⋮…) on the right. The grid then uses the full width. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer {
+  position: static !important;
+  inset: auto !important;
+  flex: 1 1 auto;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--jt-page-gutter)) !important;
+  height: auto !important;
+  margin: 0 var(--jt-page-gutter) !important;
+  padding: 0 !important;
+}
+
+/* On smaller pages YouTube centres the header with padding instead. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-tabbed-page-header #page-header-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-tabbed-page-header #page-header {
+  max-width: none !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer :where(yt-page-header-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelScrollContainer {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelBackground {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContent {
+  max-width: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  text-align: left !important;
+  padding: 24px 0 var(--jt-grid-row) !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContent > div {
+  display: flex !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 16px;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelHeadline {
+  flex: 1 1 360px;
+  min-width: 0;
+  margin: 0 !important;
+}
+
+/* Thumbnail on the left, title and details beside it. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelHeadline > .ytPageHeaderViewModelHeadlineInfo {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelHeadlineImageHeroContainer {
+  grid-row: 1 / span 2;
+  width: 128px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelHeadlineImage {
+  width: 128px !important;
+  height: 72px !important;
+  margin: 0 !important;
+  overflow: hidden;
+  border-radius: var(--jt-r-md) !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelHeadlineImage img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelTitle,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContentMetadata {
+  grid-column: 2;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelTitle {
+  align-self: end;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelTitle h1,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelTitle span {
+  margin: 0 !important;
+  font-size: 2.4rem !important;
+  line-height: 3.2rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContentMetadata {
+  align-self: start;
+  margin-top: 4px !important;
+}
+
+/* The buttons, on the right. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContent > div > .ytPageHeaderViewModelHeadlineInfo {
+  flex: none;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytPageHeaderViewModelContent > div > .ytPageHeaderViewModelHeadlineInfo:empty {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer :where(yt-flexible-actions-view-model):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] yt-page-header-renderer .ytFlexibleActionsViewModelActionRow {
+  margin: 0 !important;
+  flex-wrap: nowrap !important;
+}
+
+/* The list doesn't leave space for the panel anymore. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 var(--jt-page-gutter) !important;
+  box-sizing: border-box;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer > #primary {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] .ytSectionListRendererContents {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer > #secondary {
+  display: none !important;
+}
+
+/* Signed in, both pages use YouTube's older header
+   (ytd-playlist-header-renderer). It gets the same small row: thumbnail,
+   title over details, then Play all / Shuffle and ⋮ on the right. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] {
+  flex-direction: column !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer:not([hidden]) {
+  position: static !important;
+  inset: auto !important;
+  order: -1;
+  display: block !important;
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 var(--jt-page-gutter) !important;
+  padding: 0 !important;
+  background: none !important;
+  transform: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .immersive-header-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .immersive-header-content {
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border-radius: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .immersive-header-background-wrapper {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 16px;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 24px 0 var(--jt-grid-row) !important;
+}
+
+/* Small thumbnail. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a {
+  flex: none;
+  display: block !important;
+  width: 128px !important;
+  height: 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--jt-r-md);
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a .thumbnail-wrapper,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(ytd-hero-playlist-thumbnail-renderer):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a .horizontally-centered-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a .image-wrapper,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(yt-img-shadow):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(yt-image):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(img):not(.jt-w) {
+  display: block !important;
+  width: 128px !important;
+  height: 72px !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a img {
+  object-fit: cover;
+}
+
+/* When the first video is vertical, YouTube sizes the thumbnail to fit it. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a yt-img-shadow {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Its "Play all" overlay is too big for the small thumbnail. The button is
+   beside it. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a #overlays,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a #hover-overlays,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(.play-all-overlay):not(#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .thumbnail-and-metadata-wrapper > a :where(ytd-thumbnail-overlay-hover-text-renderer):not(#jt-w) {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper {
+  flex: 1 1 auto;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: center;
+  min-width: 0;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-action-bar {
+  display: contents !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer #title-display:not(jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer ytd-inline-form-renderer:has(#editable-title-display) {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  min-width: 0;
+  width: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer #title-display #container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer #title-display #text {
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  font-size: 2.4rem !important;
+  line-height: 3.2rem !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 1 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer #title-display #container {
+  display: block !important;
+}
+
+/* Owner and "N videos · Updated…" on one line. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-text-wrapper {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 2px;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-text-wrapper > * {
+  margin: 0 !important;
+}
+
+/* YouTube has two copies of Play all / Shuffle (wide and narrow windows) and
+   hides one. The row always uses the one beside the title. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .play-menu:not(.metadata-wrapper > .play-menu) {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 8px;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu > ytd-button-renderer {
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu > ytd-button-renderer yt-button-shape,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu > ytd-button-renderer button {
+  width: auto !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu > ytd-button-renderer button {
+  padding: 0 16px !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-buttons-wrapper {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-buttons-wrapper > * {
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .description {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .description:not(:has(#snippet :is(yt-attributed-string, yt-formatted-string, span):not(:empty))) {
+  display: none !important;
+}
+
+/* Small pages: the buttons go under the title and details. */
+@media (max-width: 760px) {
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer #title-display,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer :where(.metadata-text-wrapper):not(#jt-w) {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer :is(.metadata-wrapper > .play-menu),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-buttons-wrapper:not(.jt-w) {
+    grid-row: 3;
+    margin-top: 8px !important;
+  }
+
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-wrapper > .play-menu { grid-column: 1; }
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .metadata-buttons-wrapper { grid-column: 2; }
+  :root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-header-renderer .description { grid-row: 4; }
+}
+
+/* Watch later's list also has its own padding, a 756px limit and an 18px
+   shift to the left. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer {
+  transform: none !important;
+}
+
+/* Its sort menu (Manual, Date added…) lines up with the cards. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer #sort-filter-menu {
+  padding: 0 0 16px !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer #sort-filter-menu :where(ytd-sort-filter-header-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer #sort-filter-menu #header-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer #sort-filter-menu #filter-menu,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer #sort-filter-menu :where(yt-sort-filter-sub-menu-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer :where(chip-bar-view-model):not(#jt-w#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer :where(#header ytd-feed-filter-chip-bar-renderer):not(#jt-w#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer :where(#header ytd-sort-filter-header-renderer):not(#jt-w#jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer :is(#header #filter-menu) {
+  --ytd-sort-filter-header-margin-left: 0;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+/* "Unavailable videos are hidden": a small note above the videos instead of
+   a wide grey bar. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts {
+  box-sizing: border-box;
+  width: auto !important;
+  margin: 0 var(--jt-page-gutter) !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer[is-displayed] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  width: auto !important;
+  margin: 0 0 16px !important;
+  padding: 2px 2px 2px 12px !important;
+  border-radius: var(--jt-r-sm) !important;
+  background: color-mix(in srgb, var(--jt-text) 6%, transparent) !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer #text {
+  color: var(--jt-text-2) !important;
+  font-size: 1.3rem !important;
+  line-height: 1.8rem !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer #buttons,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer #button {
+  margin: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer button {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer :where(yt-icon):not(.jt-w),
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] #alerts ytd-alert-with-button-renderer .ytIconWrapperHost {
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--jt-text-2) !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-section-list-renderer > #contents,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-item-section-renderer > #contents,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer {
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Watch later uses YouTube's older list (ytd-playlist-video-renderer). The
+   same cards, with the drag handle over the thumbnail's corner. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer > #contents {
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(240px, calc((100% - (var(--jt-playlist-max-columns) - 1) * var(--jt-grid-gap)) / var(--jt-playlist-max-columns))), 1fr)
+  );
+  column-gap: var(--jt-grid-gap);
+  row-gap: var(--jt-grid-row);
+  align-items: start;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-list-renderer > #contents > :not(ytd-playlist-video-renderer) {
+  grid-column: 1 / -1;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer {
+  position: relative;
+  display: block !important;
+  container-type: inline-size;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* While being dragged, it still lifts. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer.dragging {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+  border-radius: var(--jt-r-md);
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #index-container {
+  position: absolute !important;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 2px 4px !important;
+  border-radius: var(--jt-r-xs);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer:hover #index-container {
+  opacity: 1;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #index-container #index {
+  display: none !important;
+}
+
+/* Thumbnail on top, details below (YouTube puts them side by side). */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #content,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #container {
+  flex: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-thumbnail {
+  position: relative;
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 12px !important;
+  overflow: hidden;
+  border-radius: var(--jt-r-md);
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-thumbnail::before {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-thumbnail a#thumbnail {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-thumbnail a#thumbnail yt-image,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-thumbnail a#thumbnail img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #meta {
+  flex: none !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  padding: 0 32px 0 0 !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #meta h3 {
+  margin: 0 0 2px !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #video-title {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  width: auto !important;
+  max-height: none !important;
+  white-space: normal !important;
+  margin: 0 !important;
+  /* The same as Liked videos' cards. */
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #metadata,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #byline-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #metadata-line {
+  width: auto !important;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* Details like Liked videos: channel, then views and date, on their own
+   lines. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #metadata,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #byline-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #separator {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #byline-container,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #metadata-line,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #channel-name,
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer ytd-video-meta-block #video-info {
+  font-size: 1.4rem !important;
+  line-height: 2rem !important;
+}
+
+/* ⋮ beside the title, like on Home. */
+:root[data-jt="on"][data-jt-page="playlist-grid"] ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer #menu {
+  position: absolute !important;
+  top: calc(100cqw * 9 / 16 + 2px) !important;
+  right: -8px !important;
+  bottom: auto !important;
+  left: auto !important;
+  margin: 0 !important;
+}
+
+/* Channels: Home's content stays hidden while JustTube opens the Videos tab
+   (enhance.js). */
+:root[data-jt="on"][data-jt-channel-switching] ytd-browse[page-subtype="channels"] ytd-two-column-browse-results-renderer {
+  visibility: hidden !important;
+}
+
+/* ---------- Empty Home: a search page ---------- */
+/* Signed out (or with watch history off), Home has no videos, only a "Your
+   YouTube history is off" box. Instead: the YouTube logo over the search
+   box, which moves from the top bar to the middle of the page (enhance.js
+   sets data-jt-home-hero and --jt-hero-x/-w). */
+:root[data-jt="on"][data-jt-home-hero] ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-feed-nudge-renderer) {
+  display: none !important;
+}
+
+/* Search-only Home (setting): never the feed. */
+:root[data-jt="on"][data-jt-search-home="on"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-home-hero] ytd-masthead #center {
+  position: fixed !important;
+  top: 34vh;
+  left: var(--jt-hero-x, 50%);
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(640px, calc(var(--jt-hero-w, 100vw) - 2 * var(--jt-page-gutter))) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%);
+  transition: left 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* YouTube changes pages with a view transition, which kept a picture of the
+   box in the middle of the next page while it faded. With its own name, its
+   old picture is dropped at once and the real box fades in up in the top bar
+   (data-jt-search-return). The logo fades out with the page. */
+:root[data-jt="on"]:is([data-jt-home-hero], [data-jt-search-return]) ytd-masthead #center {
+  view-transition-name: jt-search;
+}
+
+::view-transition-group(jt-search) {
+  animation: none;
+}
+
+::view-transition-old(jt-search) {
+  display: none;
+}
+
+::view-transition-new(jt-search) {
+  animation: none;
+}
+
+:root[data-jt="on"][data-jt-home-hero] ytd-masthead #center yt-searchbox {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* The voice button stays out of it, if it shows. */
+:root[data-jt="on"][data-jt-home-hero] ytd-masthead #center #voice-search-button {
+  display: none !important;
+}
+
+.jt-home-logo {
+  display: none;
+}
+
+:root[data-jt="on"][data-jt-home-hero] .jt-home-logo {
+  position: fixed;
+  top: calc(34vh - 40px - 32px);
+  left: var(--jt-hero-x, 50%);
+  z-index: 1;
+  display: block;
+  height: 40px;
+  color: var(--jt-text);
+  transform: translateX(-50%);
+  transition: left 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.jt-home-logo svg {
+  display: block;
+  fill: currentColor; /* The wordmark follows the text colour, like in the top bar. */
+  width: auto;
+  height: 100%;
+}
+
+/* Leaving Home, the box fades back in in the top bar. */
+:root[data-jt="on"][data-jt-fade-in="on"][data-jt-search-return]:not([data-jt-home-hero]) ytd-masthead #center {
+  animation: jt-appear-fade 350ms ease backwards;
+}
+
+/* Both fade in (base.css, "Fade in"). */
+:root[data-jt="on"][data-jt-fade-in="on"][data-jt-home-hero] :is(ytd-masthead #center),
+:root[data-jt="on"][data-jt-fade-in="on"][data-jt-home-hero] :where(.jt-home-logo):not(jt-w#jt-w) {
+  animation: jt-appear 400ms var(--jt-ease) backwards;
+}
+
+:root[data-jt="on"][data-jt-fade-in="on"][data-jt-home-hero] ytd-masthead #center {
+  animation-delay: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-jt="on"][data-jt-home-hero] :is(ytd-masthead #center),
+:root[data-jt="on"][data-jt-home-hero] :where(.jt-home-logo):not(jt-w#jt-w) {
+    transition: none;
+  }
+}
+
+/* ---------- Opening a video: no sidebar while it loads ---------- */
+/* The watch page has no sidebar, but YouTube only removes it once the
+   video's page has loaded. enhance.js sets data-jt-to-watch on the click. */
+:root[data-jt="on"][data-jt-to-watch] tp-yt-app-drawer#guide,
+:root[data-jt="on"][data-jt-to-watch] ytd-mini-guide-renderer:not(#jt-w) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* While the sidebar animation runs (motion.js), cards can be past the page's
+   edge, so they aren't cut off then. */
+:root[data-jt="on"][data-jt-sliding] ytd-browse {
+  overflow: visible !important;
+}
+
+/* …and the page doesn't scroll sideways while it slides. */
+:root[data-jt="on"][data-jt-sliding] body {
+  overflow-x: clip !important;
+}
+
+/* ---------- Big feeds stay fast ---------- */
+/* A feed can have hundreds of cards. When the sidebar opens or closes,
+   YouTube resets its grid and every card's style was worked out again, which
+   froze the start of the animation. Cards off screen are now skipped until
+   they scroll into view (content-visibility), so only the ones on screen are
+   redone. Their size is kept once drawn (320px until then). The extra margin
+   stops a card's hover and ⋮ from being cut off. */
+:root[data-jt="on"] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+  overflow-clip-margin: 24px;
+}
+
+/* ---------- Home and Subscriptions: same edges as search ---------- */
+/* The grid spans the page with the page gutter on both sides. Each card has
+   half a gap of margin on each side, so the grid is moved in by the rest. */
+:root[data-jt="on"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-two-column-browse-results-renderer:not(#jt-w),
+:root[data-jt="on"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) :is(ytd-two-column-browse-results-renderer > #primary),
+:root[data-jt="on"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer:not(#jt-w) {
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+:root[data-jt="on"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer > #contents {
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: calc(var(--jt-page-gutter) - var(--ytd-rich-grid-item-margin) / 2) !important;
+  padding-right: calc(var(--jt-page-gutter) - var(--ytd-rich-grid-item-margin) / 2) !important;
+  box-sizing: border-box;
+}
+
+/* Feed chips (when shown) start at the same edge as the cards. */
+:root[data-jt="on"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer > #header {
+  padding-left: var(--jt-page-gutter) !important;
+  padding-right: var(--jt-page-gutter) !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+/* ---------- Videos per row on Home and Subscriptions ---------- */
+/* YouTube picks the number of columns from the window width. This sets it.
+   Every card gets the same side margins, and the loading cards use the same
+   number. */
+
+:root[data-jt="on"][data-jt-columns="3"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+  --ytd-rich-grid-items-per-row: 3 !important;
+  --ytd-ghost-grid-items-per-row: 3 !important;
+}
+
+:root[data-jt="on"][data-jt-columns="4"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+  --ytd-rich-grid-items-per-row: 4 !important;
+  --ytd-ghost-grid-items-per-row: 4 !important;
+}
+
+:root[data-jt="on"][data-jt-columns="5"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+  --ytd-rich-grid-items-per-row: 5 !important;
+  --ytd-ghost-grid-items-per-row: 5 !important;
+}
+
+:root[data-jt="on"]:is([data-jt-columns="3"], [data-jt-columns="4"], [data-jt-columns="5"]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer {
+  margin-left: calc(var(--ytd-rich-grid-item-margin) / 2) !important;
+  margin-right: calc(var(--ytd-rich-grid-item-margin) / 2) !important;
+  min-width: 0 !important;
+}
+
+/* ---------- Sidebar: smaller icons ---------- */
+/* 20px icons (YouTube uses 24px), still centred in the 72px rail with labels
+   in the same place. */
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item {
+  padding-left: 14px !important;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > yt-icon {
+  width: 20px !important;
+  height: 20px !important;
+  margin-right: 26px !important;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > yt-img-shadow,
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > yt-img-shadow img {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content ytd-guide-entry-renderer tp-yt-paper-item > yt-img-shadow {
+  margin-right: 24px !important;
+}
+
+:root[data-jt="on"] .jt-guide-entry {
+  padding-left: 14px !important;
+  gap: 26px !important;
+}
+
+:root[data-jt="on"] .jt-guide-entry .jt-yt-icon,
+:root[data-jt="on"] .jt-guide-entry .jt-menu-icon {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* ---------- Sidebar: our "Channels ›" heading ---------- */
+
+:root[data-jt="on"] [data-jt-channels-section] [data-jt-channels-header] {
+  display: none !important;
+}
+
+:root[data-jt="on"] .jt-channels-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--jt-guide-item);
+  margin-right: 12px;
+}
+
+:root[data-jt="on"] .jt-channels-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: var(--jt-r-sm);
+  color: var(--jt-text);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 2.2rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-channels-link:hover,
+:root[data-jt="on"] .jt-channels-toggle:hover {
+  background: var(--jt-surface);
+}
+
+:root[data-jt="on"] .jt-channels-heading svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Fold arrow: points up while the list shows, and turns to point down. */
+:root[data-jt="on"] .jt-channels-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--jt-guide-item);
+  height: var(--jt-guide-item);
+  padding: 0;
+  border: 0;
+  border-radius: var(--jt-r-sm);
+  background: transparent;
+  color: var(--jt-text-2);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+:root[data-jt="on"] .jt-channels-toggle:hover {
+  color: var(--jt-text);
+}
+
+:root[data-jt="on"] .jt-channels-toggle svg {
+  transition: transform var(--jt-motion) var(--jt-ease);
+}
+
+:root[data-jt="on"][data-jt-channels-collapsed] .jt-channels-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* Folding the list: each channel entry (and "Show more") closes to nothing,
+   the same way they fold when the sidebar shrinks to the rail. */
+:root[data-jt="on"] tp-yt-app-drawer#guide [data-jt-channels-section] ytd-guide-entry-renderer {
+  max-height: calc(var(--jt-guide-item) + 8px);
+  overflow: hidden;
+}
+
+/* All three transitions are here, since the general sidebar entry rule would
+   stop the channels folding smoothly. */
+:root[data-jt="on"] tp-yt-app-drawer#guide #guide-content [data-jt-channels-section] ytd-guide-entry-renderer {
+  transition:
+    max-width var(--jt-motion) var(--jt-ease),
+    max-height var(--jt-motion) var(--jt-ease),
+    opacity calc(var(--jt-motion) * 0.6) var(--jt-ease) !important;
+}
+
+:root[data-jt="on"][data-jt-channels-collapsed] tp-yt-app-drawer#guide [data-jt-channels-section] ytd-guide-entry-renderer {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+
+/* Fewer columns when there isn't space: the chosen number is the most. A
+   card needs about 230px. The sizes allow for the sidebar (open 240px,
+   closed 72px, hidden) and the page padding. */
+@media (max-width: 1533.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-ghost-grid-items-per-row: 4 !important;
+  }
+}
+@media (max-width: 1365.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-ghost-grid-items-per-row: 4 !important;
+  }
+}
+@media (max-width: 1293.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-ghost-grid-items-per-row: 4 !important;
+  }
+}
+@media (max-width: 1279.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1279.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1111.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1111.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1039.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1039.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 3 !important;
+    --ytd-ghost-grid-items-per-row: 3 !important;
+  }
+}
+@media (max-width: 1025.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 1025.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 1025.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 857.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 857.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 857.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 785.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 785.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 785.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 2 !important;
+    --ytd-ghost-grid-items-per-row: 2 !important;
+  }
+}
+@media (max-width: 771.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 771.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 771.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[guide-persistent-and-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 603.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 603.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 603.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app[mini-guide-visible] :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 531.98px) {
+  :root[data-jt="on"][data-jt-columns="3"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="3"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 531.98px) {
+  :root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="4"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+@media (max-width: 531.98px) {
+  :root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-rich-grid-renderer,
+:root[data-jt="on"][data-jt-columns="5"] ytd-app:not([guide-persistent-and-visible]):not([mini-guide-visible]) :is(ytd-browse[page-subtype="home"], ytd-browse[page-subtype="subscriptions"]) ytd-ghost-grid-renderer {
+    --ytd-rich-grid-items-per-row: 1 !important;
+    --ytd-ghost-grid-items-per-row: 1 !important;
+  }
+}
+
+/* ---------- Card details wrap to at most two lines ---------- */
+/* YouTube cuts off the "Channel ▷ views age" line when it's too long. Here
+   it wraps between its parts instead (each part stays on one line), up to
+   two lines. */
+:root[data-jt="on"] .ytContentMetadataViewModelMetadataRow {
+  flex-wrap: wrap !important;
+  max-height: 4rem; /* Two 2rem lines. */
+  row-gap: 0;
+}
+
+:root[data-jt="on"] .ytContentMetadataViewModelMetadataRow > .ytAttributedStringHost {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Downloads: laid out like the other library pages ---------- */
+/* YouTube draws Downloads edge to edge with the heading in the top corner.
+   This gives it the same centred column and top spacing as Clips. */
+
+:root[data-jt="on"][data-jt-page="downloads"] ytd-browse:not([hidden]) {
+  padding-top: 24px !important;
+  box-sizing: border-box;
+}
+
+:root[data-jt="on"][data-jt-page="downloads"] ytd-browse:not([hidden]) > :not([hidden]) {
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin-inline: auto !important;
+  padding-inline: 24px !important;
+  box-sizing: border-box !important;
+}
+
+/* "No downloads" message instead of the Premium ad (enhance.js). */
+:root[data-jt="on"] [data-jt-downloads-promo] > :not(.jt-empty-state) {
+  display: none !important;
+}
+
+:root[data-jt="on"] [data-jt-downloads-promo] {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+:root[data-jt="on"] .jt-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 96px 24px;
+  text-align: center;
+  color: var(--jt-text-2);
+}
+
+:root[data-jt="on"] .jt-empty-state svg {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+:root[data-jt="on"] .jt-empty-title {
+  margin: 0;
+  color: var(--jt-text);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 2.8rem;
+}
+
+:root[data-jt="on"] .jt-empty-text {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 2rem;
+}
+
+/* ---------- Subscribe / Unsubscribe in the ⋮ menu (subscribe.js) ---------- */
+/* Looks like the menu's own rows. */
+
+:root[data-jt="on"] .jt-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  min-height: 40px;
+  margin: 0 8px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--jt-r-sm);
+  background: transparent;
+  color: var(--jt-text);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 2rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+/* Every row in these menus (YouTube's and ours): 8px in from the sides,
+   rounded, with one highlight colour. The padding inside shrinks by 8px, so
+   text and icons stay in place. */
+:root[data-jt="on"] ytd-popup-container :is(yt-list-view-model, ytd-menu-popup-renderer tp-yt-paper-listbox) .ytListItemViewModelContainer,
+:root[data-jt="on"] ytd-popup-container ytd-menu-popup-renderer tp-yt-paper-listbox > * tp-yt-paper-item {
+  box-sizing: border-box;
+  width: calc(100% - 16px) !important;
+  margin: 0 8px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  border-radius: var(--jt-r-sm) !important;
+  transition: background-color 150ms ease !important;
+}
+
+:root[data-jt="on"] ytd-popup-container :is(yt-list-view-model, ytd-menu-popup-renderer tp-yt-paper-listbox) .ytListItemViewModelContainer:hover,
+:root[data-jt="on"] ytd-popup-container ytd-menu-popup-renderer tp-yt-paper-listbox > * tp-yt-paper-item:hover,
+:root[data-jt="on"] .jt-sub-item:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--jt-text) 10%, transparent) !important;
+  outline: none;
+}
+
+/* YouTube sizes the menu before the margins above are added, which left a
+   sideways scrollbar. These menus never scroll sideways. */
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) #contentWrapper,
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(yt-sheet-view-model):not(#jt-w),
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(yt-contextual-sheet-layout):not(#jt-w),
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(.ytContextualSheetLayoutContentContainer):not(#jt-w),
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(yt-list-view-model):not(#jt-w),
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(ytd-menu-popup-renderer):not(#jt-w),
+:root[data-jt="on"] ytd-popup-container tp-yt-iron-dropdown:has(:is(yt-list-view-model, ytd-menu-popup-renderer)) :where(tp-yt-paper-listbox):not(#jt-w) {
+  overflow-x: hidden !important;
+}
+
+:root[data-jt="on"] ytd-popup-container :is(yt-list-view-model, ytd-menu-popup-renderer tp-yt-paper-listbox) .ytListItemViewModelContainer .ytListItemViewModelMainContainer,
+:root[data-jt="on"] ytd-popup-container :is(yt-list-view-model, ytd-menu-popup-renderer tp-yt-paper-listbox) .ytListItemViewModelContainer .ytButtonOrAnchorHost {
+  min-width: 0 !important;
+}
+
+/* In YouTube's older menu, the row's outer part has the highlight edge to
+   edge. It's moved to the rounded inner part. */
+:root[data-jt="on"] ytd-popup-container ytd-menu-popup-renderer tp-yt-paper-listbox > :not(.jt-sub-item) {
+  background-color: transparent !important;
+}
+
+/* YouTube's older menu has 36px rows. */
+:root[data-jt="on"] tp-yt-paper-listbox > .jt-sub-item {
+  min-height: 36px;
+}
+
+:root[data-jt="on"] .jt-sub-item:disabled {
+  color: var(--jt-text-2);
+  cursor: default;
+}
+
+:root[data-jt="on"] .jt-sub-item svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Notice with Undo ---------- */
+
+.jt-toast {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 48px);
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: #ececee;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.jt-toast.jt-toast-in {
+  opacity: 1;
+  transform: none;
+}
+
+.jt-toast-action {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #065fd4;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jt-toast-action:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.jt-toast-keys {
+  padding: 2px 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  color: #68686f;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jt-toast {
+    transition: none;
+  }
+}

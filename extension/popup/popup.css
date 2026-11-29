@@ -1,0 +1,196 @@
+/* The menu is one 336px column. "Hide parts of YouTube" adds a second one.
+   The panel in YouTube's top bar is as wide as the columns. */
+body {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+}
+
+.popup-col {
+  display: flex;
+  flex-direction: column;
+  width: 336px;
+}
+
+.popup-col > main {
+  flex: 1;
+}
+
+/* In YouTube's panel: no scrollbars. */
+.embedded,
+.embedded body {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: var(--line) solid var(--hairline);
+}
+
+main {
+  align-content: start;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  transition: opacity 120ms ease;
+}
+
+/* A label with its control under it (Videos per row). */
+.block {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: var(--line) solid var(--hairline);
+}
+
+/* Each row is as tall as a dropdown, so switches line up with them. */
+main .row {
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: var(--line) solid var(--hairline);
+}
+
+.link-button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.link-button::after {
+  content: " →";
+  color: var(--text-2);
+}
+
+.link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* All dropdowns are the same width. */
+main .select {
+  width: 136px;
+}
+
+main .row-label {
+  white-space: nowrap;
+}
+
+/* ---------- Hide parts of YouTube ---------- */
+/* A row like the others. Clicking it opens the map (focus-map.js) in a
+   column to the right. The column grows wider, so the panel widens instead
+   of scrolling. */
+.hide-parts-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0 -16px -16px;
+  padding: 0 16px;
+  border: 0;
+  border-top: var(--line) solid var(--hairline);
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.hide-parts-toggle:hover,
+.hide-parts-toggle[aria-expanded="true"] {
+  background: var(--surface);
+}
+
+.hide-parts-toggle svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hide-parts-icon,
+.hide-parts-chevron {
+  color: var(--text-2);
+}
+
+.hide-parts-toggle .row-label {
+  flex: 1;
+}
+
+.hide-parts-count {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.hide-parts-count[data-n]:not([data-n="0"]) {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.hide-parts-chevron {
+  transition: rotate 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hide-parts-toggle[aria-expanded="true"] .hide-parts-chevron {
+  rotate: 180deg;
+}
+
+/* The side column. */
+.hide-parts {
+  width: 0;
+  /* Takes no height when closed. */
+  height: 0;
+  align-self: flex-start;
+  overflow: hidden;
+  border-left: var(--line) solid transparent;
+  transition: width 280ms cubic-bezier(0.2, 0, 0, 1), border-color 280ms ease;
+}
+
+.popup-open .hide-parts {
+  width: 353px; /* 352 + the divider. */
+  height: auto;
+  align-self: stretch;
+  border-left-color: var(--hairline);
+}
+
+.hide-parts-inner {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: 352px;
+  padding: 16px 24px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.popup-open .hide-parts-inner {
+  opacity: 1;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-parts,
+  .hide-parts-inner,
+  .hide-parts-chevron {
+    transition: none;
+  }
+}

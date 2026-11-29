@@ -1,0 +1,453 @@
+/*
+ * Clean up.
+ *
+ * Each block hides one thing and has its own setting (a data-attribute on
+ * <html>). Things are found by what they link to, not their text, so it works
+ * in every language.
+ */
+
+/*
+ * Selectors are listed one by one, never ending in an :is(…) list, because that
+ * list is tested on every element on the page and slows it down. `:not(jt-w…)`
+ * only adds weight: nothing is called jt-w, so it always matches.
+ */
+
+/* ---------- Shorts ---------- */
+/* "Normal player" (default): Shorts among normal videos stay and open as
+   normal videos (content.js changes /shorts/ID → /watch?v=ID). Shorts
+   shelves and the sidebar's Shorts link are hidden. A channel's Shorts tab
+   stays.
+   "Hide": every Short is hidden.
+   Either way, the Shorts filter in search still shows them. */
+
+/* Sidebar entry: the only one at the top without a link. */
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) :is(ytd-guide-section-renderer:first-of-type ytd-guide-entry-renderer:has(> a#endpoint:not([href]))),
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) ytd-guide-entry-renderer:has(> a#endpoint[href^="/shorts"]):not(jt-w.jt-w),
+/* Small sidebar. */
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]):not(jt-w#jt-w.jt-w),
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) ytd-mini-guide-entry-renderer[aria-label="Shorts"]:not(jt-w jt-w#jt-w.jt-w),
+/* Shelves on Home, Subscriptions, search, channel and watch pages. */
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]):not(jt-w#jt-w.jt-w),
+:root[data-jt="on"]:is([data-jt-shorts="player"], [data-jt-shorts="hide"]) ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2):not(jt-w#jt-w.jt-w.jt-w) {
+  display: none !important;
+}
+
+/* Shorts shelves, except with the Shorts filter in search (enhance.js sets
+   data-jt-search-shorts), and in History in "Normal player" mode, where each
+   day's Shorts are a shelf. */
+:root[data-jt="on"]:is([data-jt-shorts="player"]:not([data-jt-page="history"]), [data-jt-shorts="hide"]):not([data-jt-search-shorts]) ytd-reel-shelf-renderer:not(jt-w),
+:root[data-jt="on"]:is([data-jt-shorts="player"]:not([data-jt-page="history"]), [data-jt-shorts="hide"]):not([data-jt-search-shorts]) grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2) {
+  display: none !important;
+}
+
+/* Shorts mixed into feeds and results. */
+:root[data-jt="on"][data-jt-shorts="hide"]:not([data-jt-search-shorts]) ytd-rich-item-renderer:has(a[href^="/shorts/"]):not(#jt-w),
+:root[data-jt="on"][data-jt-shorts="hide"]:not([data-jt-search-shorts]) ytd-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+:root[data-jt="on"][data-jt-shorts="hide"]:not([data-jt-search-shorts]) ytd-grid-video-renderer:has(a#thumbnail[href^="/shorts/"]),
+:root[data-jt="on"][data-jt-shorts="hide"]:not([data-jt-search-shorts]) ytd-compact-video-renderer:has(a[href^="/shorts/"]):not(#jt-w),
+:root[data-jt="on"][data-jt-shorts="hide"]:not([data-jt-search-shorts]) yt-lockup-view-model:has(a[href^="/shorts/"]):not(#jt-w) {
+  display: none !important;
+}
+
+/* ---------- Rating surveys ---------- */
+/* "What did you think of this video?" ratings and other surveys. */
+
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-inline-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-rating-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-single-option-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-slimline-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-multi-stage-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-checkbox-survey-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-survey-trigger-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-survey-follow-up-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] inline-survey-compact-video-renderer:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] yt-star-rating-view-model:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] yt-slimline-survey-view-model:not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-rich-item-renderer:has(:is(ytd-inline-survey-renderer, ytd-rating-survey-renderer, ytd-single-option-survey-renderer, yt-star-rating-view-model, yt-slimline-survey-view-model)),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-rich-section-renderer:has(:is(ytd-inline-survey-renderer, ytd-rating-survey-renderer, ytd-single-option-survey-renderer, ytd-multi-stage-survey-renderer, yt-star-rating-view-model, yt-slimline-survey-view-model)) {
+  display: none !important;
+}
+
+/* "Recommendations not quite right?" and other nudges. Not on Home, which
+   the search page is built from. */
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-feed-nudge-renderer:not(ytd-browse[page-subtype="home"] *):not(jt-w),
+:root[data-jt="on"][data-jt-hide-surveys="on"] ytd-rich-section-renderer:has(ytd-feed-nudge-renderer):not(ytd-browse[page-subtype="home"] *) {
+  display: none !important;
+}
+
+/* ---------- Quiet sidebar ---------- */
+/* "Explore", "More from YouTube", "Report history" and the footer links.
+   Never the You section. */
+
+:root[data-jt="on"][data-jt-quiet-sidebar="on"] :where(ytd-guide-section-renderer:has(a[href="/gaming"], a[href^="/feed/storefront"], a[href^="/feed/trending"], a[href^="/feed/news_destination"], a[href^="/feed/explore"], a[href^="/podcasts"]):not(:has(a[href="/feed/history"], a[href="/feed/you"], a[href="/feed/playlists"]))):not(jt-w jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-quiet-sidebar="on"] :where(ytd-guide-section-renderer:has(a[href^="https://music.youtube.com"], a[href^="https://www.youtubekids.com"], a[href^="https://tv.youtube.com"], a[href="/premium"], a[href="/labs"]):not(:has(a[href="/feed/history"], a[href="/feed/you"], a[href="/feed/playlists"]))):not(jt-w jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-quiet-sidebar="on"] ytd-guide-entry-renderer:has(> a#endpoint[href="/reporthistory"]),
+:root[data-jt="on"][data-jt-quiet-sidebar="on"] :is(ytd-guide-renderer #footer):not(jt-w.jt-w) {
+  display: none !important;
+}
+
+/* ---------- Home topic chips ---------- */
+
+:root[data-jt="on"][data-jt-hide-feed-chips="on"] ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer {
+  display: none !important;
+}
+
+/* ---------- Voice search ---------- */
+
+:root[data-jt="on"][data-jt-hide-voice="on"] ytd-masthead #voice-search-button {
+  display: none !important;
+}
+
+/* ---------- "You" links (History, Playlists, Watch later, …) ---------- */
+
+/* Sidebar mode (default): the links go under the channel list, and the "You
+   ›" heading is hidden. Sections are moved with flex `order`, so YouTube's
+   elements stay where they are. */
+:root[data-jt="on"][data-jt-you="sidebar"] ytd-guide-renderer > #sections {
+  display: flex !important;
+  flex-direction: column;
+}
+
+:root[data-jt="on"][data-jt-you="sidebar"] ytd-guide-renderer > #sections > ytd-guide-section-renderer:not(:first-child) {
+  order: 3;
+}
+
+/* The channel list ("Channels"). */
+:root[data-jt="on"][data-jt-you="sidebar"] ytd-guide-renderer > #sections > ytd-guide-section-renderer:not(:first-child):has(a#endpoint[href^="/@"]):not(:has(a#endpoint[href="/feed/history"])) {
+  order: 1;
+}
+
+/* The You links, right after it. */
+:root[data-jt="on"][data-jt-you="sidebar"] ytd-guide-renderer > #sections > ytd-guide-section-renderer:not(:first-child):has(a#endpoint[href="/feed/history"]) {
+  order: 2;
+}
+
+:root[data-jt="on"][data-jt-you="sidebar"][data-jt-signed-in] :is(ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) > #header-entry),
+:root[data-jt="on"][data-jt-you="sidebar"][data-jt-signed-in] ytd-guide-entry-renderer:has(> a#endpoint[href="/feed/you"]),
+:root[data-jt="on"][data-jt-you="sidebar"][data-jt-signed-in] ytd-mini-guide-entry-renderer:has(a[href="/feed/you"]):not(#jt-w) {
+  display: none !important;
+}
+
+/* Profile menu mode: signed in, the You section is hidden and enhance.js
+   adds its links to the profile menu. Signed out: only the "You" link shows. */
+:root[data-jt="on"][data-jt-you="menu"][data-jt-signed-in] :where(ytd-guide-section-renderer:has(ytd-guide-collapsible-section-entry-renderer a[href="/feed/you"])):not(jt-w jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-you="menu"][data-jt-signed-in] ytd-guide-entry-renderer:has(> a#endpoint[href="/feed/you"]),
+:root[data-jt="on"][data-jt-you="menu"][data-jt-signed-in] ytd-mini-guide-entry-renderer:has(a[href="/feed/you"]):not(#jt-w) {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-you="menu"] ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #section-items,
+:root[data-jt="on"][data-jt-you="menu"] ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #expander-item,
+:root[data-jt="on"][data-jt-you="menu"] ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) #expandable-items,
+:root[data-jt="on"][data-jt-you="menu"] ytd-guide-renderer ytd-guide-entry-renderer:has(> a#endpoint:is(
+  [href="/feed/history"],
+  [href="/feed/playlists"],
+  [href^="/playlist?list=WL"],
+  [href^="/playlist?list=LL"],
+  [href="/feed/downloads"],
+  [href="/feed/clips"],
+  [href^="/feed/courses"],
+  [href^="https://studio.youtube.com"]
+)) {
+  display: none !important;
+}
+
+/* ---------- YouTube Playables ---------- */
+
+:root[data-jt="on"][data-jt-hide-playables="on"] ytd-rich-section-renderer:has(a[href^="/playables"], mini-game-card-view-model):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-playables="on"] grid-shelf-view-model:has(a[href^="/playables"]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-playables="on"] ytd-rich-item-renderer:has(a[href^="/playables"]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-playables="on"] yt-lockup-view-model:has(a[href^="/playables"]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-playables="on"] ytd-guide-entry-renderer:has(> a#endpoint[href^="/playables"]) {
+  display: none !important;
+}
+
+/* ---------- Mixes ---------- */
+/* Mixes are playlists YouTube makes, with IDs starting with "RD". A playlist
+   open on the watch page is left alone. */
+
+:root[data-jt="on"][data-jt-hide-mixes="on"] ytd-rich-item-renderer:has(a[href*="list=RD"]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-mixes="on"] ytd-radio-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-mixes="on"] ytd-compact-radio-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-mixes="on"] ytd-video-renderer:has(a#thumbnail[href*="list=RD"]),
+:root[data-jt="on"][data-jt-hide-mixes="on"] :where(yt-lockup-view-model:has(a[href*="list=RD"]):not(ytd-playlist-panel-renderer *)):not(jt-w jt-w#jt-w.jt-w) {
+  display: none !important;
+}
+
+/* ---------- Low-view videos on Home and beside videos (marked by feed-filter.js) ---------- */
+
+:root[data-jt="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-compact-video-renderer)[data-jt-low] {
+  display: none !important;
+}
+
+/* ---------- Create button → profile menu ---------- */
+/* Signed in only. Upload video and Go live go in the profile menu. */
+
+:root[data-jt="on"][data-jt-move-create="on"][data-jt-signed-in] ytd-masthead #buttons > ytd-button-renderer:not(#jt-w),
+:root[data-jt="on"][data-jt-move-create="on"][data-jt-signed-in] ytd-masthead #buttons > yt-button-view-model:not(#jt-w),
+:root[data-jt="on"][data-jt-move-create="on"][data-jt-signed-in] ytd-masthead #buttons > ytd-topbar-menu-button-renderer:not(:has(#avatar-btn)) {
+  display: none !important;
+}
+
+/* ---------- Gemini / AI features ---------- */
+/* Found by YouTube's names for them, not by text: the Ask (Gemini) button
+   and panels, AI quizzes, AI summaries, and anything named YouChat, AI
+   companion, Gemini or AI overview. */
+
+/* Search: the "✦ Summary" bar under a result. */
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-search ytd-video-renderer ytd-expandable-metadata-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-search .ytLockupAttachmentsViewModelAttachment:has(> yt-expandable-metadata-view-model)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-search yt-expandable-metadata-view-model):not(#jt-w),
+/* Watch page: the "✦ Summary" bar in the description. */
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-expandable-metadata-renderer[has-video-summary]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-watch-metadata yt-expandable-metadata-view-model):not(#jt-w),
+/* By name, anywhere. */
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="youchat"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="you-chat"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="aiCompanion"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="ai-companion"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="gemini"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="AiOverview"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([class*="ai-overview"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([id*="youchat"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([target-id*="youchat"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where([target-id*="ai_companion"i]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(button-view-model.you-chat-entrypoint-button):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(yt-button-view-model:has(> button-view-model.you-chat-entrypoint-button)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] #ai-companion-button,
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(yt-video-description-youchat-section-view-model):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(youchat-quiz-view-model):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-ai-companion-shelf-view-model):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-ai-companion-video-segment-description-view-model):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ai="on"] :where(ytd-engagement-panel-section-list-renderer:is([target-id="PAyouchat"], [target-id="engagement-panel-youchat"], [target-id="PAai_companion"])):not(#jt-w) {
+  display: none !important;
+}
+
+/* ---------- Quiet player ---------- */
+/* No buffering spinner. */
+
+:root[data-jt="on"][data-jt-quiet-player="on"] .html5-video-player .ytp-spinner {
+  display: none !important;
+}
+
+/* ---------- "Experiencing interruptions?" toast ---------- */
+/* Always hidden while JustTube is on. */
+
+:root[data-jt="on"] yt-notification-action-renderer:has(a[href*="3037019"]),
+:root[data-jt="on"] tp-yt-paper-toast:has(a[href*="3037019"]),
+:root[data-jt="on"] tp-yt-paper-toast:has([data-jt-interruptions]):not(jt-w),
+:root[data-jt="on"] [data-jt-interruptions]:not(jt-w jt-w) {
+  display: none !important;
+}
+
+/* ---------- Ads outside the player ---------- */
+/* Only hidden (nothing is blocked). Ads in the video player are left alone. */
+
+/* Home: the top banner, ad cards and ad shelves. */
+:root[data-jt="on"][data-jt-hide-ads="on"] #masthead-ad:not(jt-w jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-banner-promo-renderer:not(jt-w#jt-w.jt-w),
+/* Banners are ads on Home, but other pages use them for real messages, so
+   only Home's are hidden. */
+:root[data-jt="on"][data-jt-hide-ads="on"] :is(ytd-browse[page-subtype="home"] ytd-statement-banner-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] :where(ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-statement-banner-renderer)):not(jt-w jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-page-top-ad-layout-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-rich-item-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, feed-ad-metadata-view-model, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-rich-section-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-ad-slot-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ad-slot-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-in-feed-ad-layout-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-display-ad-renderer:not(jt-w#jt-w.jt-w),
+/* Search. */
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search-pyv-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-sparkles-text-search-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-sparkles-web-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-video-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
+:root[data-jt="on"][data-jt-hide-ads="on"] yt-lockup-view-model:has(ad-badge-view-model, feed-ad-metadata-view-model):not(#jt-w.jt-w),
+/* Watch page: ads beside the player and in the sidebar. */
+:root[data-jt="on"][data-jt-hide-ads="on"] #player-ads:not(jt-w jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-companion-slot-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-action-companion-ad-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-image-companion-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-shopping-companion-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-compact-promoted-video-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-compact-promoted-item-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-ads-engagement-panel-content-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-engagement-panel-section-list-renderer[target-id^="engagement-panel-ads"]:not(jt-w#jt-w) {
+  display: none !important;
+}
+
+/* ---------- Memberships ---------- */
+/* "Get more from memberships" shelves, members-only videos and Join buttons.
+   Members-only videos are found by YouTube's membership badge. */
+
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(ytd-rich-section-renderer:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(ytd-rich-item-renderer:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(ytd-video-renderer:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(ytd-grid-video-renderer:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(ytd-compact-video-renderer:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(yt-lockup-view-model:has(.ytBadgeShapeMembership, .badge-style-type-members-only):not(ytd-playlist-panel-renderer *)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(grid-shelf-view-model:has(.ytBadgeShapeMembership, .badge-style-type-members-only)):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] #sponsor-button,
+:root[data-jt="on"][data-jt-hide-memberships="on"] #channel-memberships-button,
+/* Channel header: Join (marked by channel-page.js) and the "£0 for 1st
+   month…" offer line. */
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where([data-jt-membership]):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-memberships="on"] :where(yt-page-header-view-model yt-attribution-view-model:has(.ytBadgeShapeCommerce)):not(#jt-w) {
+  display: none !important;
+}
+
+/* Members-only cards: the green "Members only" or "Members first" badge. */
+:root[data-jt="on"][data-jt-hide-memberships="on"] ytd-rich-item-renderer:has(.ytContentMetadataViewModelBadge .ytBadgeShapeCommerce),
+:root[data-jt="on"][data-jt-hide-memberships="on"] yt-lockup-view-model:has(.ytContentMetadataViewModelBadge .ytBadgeShapeCommerce):not(ytd-playlist-panel-renderer *) {
+  display: none !important;
+}
+
+/* A channel's "Members only" and "Public" filter chips (shown next to a sort
+   dropdown). */
+:root[data-jt="on"][data-jt-hide-memberships="on"] chip-bar-view-model:has(button[role="combobox"]) chip-view-model:has(> chip-shape > button[role="tab"]) {
+  display: none !important;
+}
+
+/* ---------- Subscriptions: latest videos only ---------- */
+/* No "Latest" title or header, no "Most relevant" shelves, only the grid of
+   newest videos. */
+
+:root[data-jt="on"][data-jt-subs-latest="on"] ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer > #header,
+:root[data-jt="on"][data-jt-subs-latest="on"] ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer > #title-container,
+:root[data-jt="on"][data-jt-subs-latest="on"] ytd-browse[page-subtype="subscriptions"] ytd-rich-grid-renderer > #contents > ytd-rich-section-renderer {
+  display: none !important;
+}
+
+/* ---------- Channel card beside search results ---------- */
+/* The big channel card on the right of search. The results take the full
+   width instead. */
+
+:root[data-jt="on"][data-jt-hide-channel-card="on"] :is(ytd-search ytd-two-column-search-results-renderer > #secondary),
+:root[data-jt="on"][data-jt-hide-channel-card="on"] ytd-universal-watch-card-renderer:not(jt-w#jt-w),
+:root[data-jt="on"][data-jt-hide-channel-card="on"] ytd-secondary-search-container-renderer:not(jt-w#jt-w) {
+  display: none !important;
+}
+
+/* ---------- Extra shelves in search ---------- */
+/* "Watch again", "People also search for" and channel posts. "Latest from
+   <channel>" stays. */
+
+:root[data-jt="on"][data-jt-hide-search-shelves="on"] ytd-search :where(ytd-shelf-renderer:has(:is(yt-horizontal-list-renderer, ytd-horizontal-list-renderer))):not(jt-w#jt-w#jt-w.jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-search-shelves="on"] ytd-search :where(ytd-shelf-renderer:has(:is(ytd-post-renderer, ytd-backstage-post-thread-renderer, ytd-backstage-post-renderer))):not(jt-w#jt-w#jt-w.jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-search-shelves="on"] ytd-search ytd-shelf-renderer:has(> #dismissible > .grid-subheader > #subtitle:not([is-empty])),
+:root[data-jt="on"][data-jt-hide-search-shelves="on"] ytd-search ytd-horizontal-card-list-renderer:not(#jt-w#jt-w.jt-w.jt-w) {
+  display: none !important;
+}
+
+/* ---------- SponsorBlock: "#ad" after the title instead of a shield ---------- */
+/* For SponsorBlock users. SponsorBlock puts a shield on thumbnails of fully
+   sponsored videos (.sponsorThumbnailLabel). The shield is hidden and the
+   title gets a green "#ad" (sponsor, exclusive access) or "#promo"
+   (self-promotion). */
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] .sponsorThumbnailLabel {
+  display: none !important;
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible:is([style*="category-sponsor"], [style*="category-exclusive_access"])) :where(.ytLockupMetadataViewModelTitle > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible:is([style*="category-sponsor"], [style*="category-exclusive_access"])) :where(.yt-lockup-metadata-view-model__title > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible:is([style*="category-sponsor"], [style*="category-exclusive_access"])) :is(a#video-title > yt-formatted-string)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible:is([style*="category-sponsor"], [style*="category-exclusive_access"])) yt-formatted-string#video-title:not(jt-w)::after {
+  content: "#ad";
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible[style*="category-selfpromo"]) :where(.ytLockupMetadataViewModelTitle > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible[style*="category-selfpromo"]) :where(.yt-lockup-metadata-view-model__title > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible[style*="category-selfpromo"]) :is(a#video-title > yt-formatted-string)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer):has(.sponsorThumbnailLabelVisible[style*="category-selfpromo"]) yt-formatted-string#video-title:not(jt-w)::after {
+  content: "#promo";
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :where(.ytLockupMetadataViewModelTitle > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :where(.yt-lockup-metadata-view-model__title > span):not(jt-w jt-w#jt-w)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] :is(a#video-title > yt-formatted-string)::after,
+:root[data-jt="on"][data-jt-sponsor-tag="on"] yt-formatted-string#video-title:not(jt-w)::after {
+  margin-left: 0.4em;
+  color: var(--jt-ad);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A title that's cut off: the tag sits at the end of its last line
+   (enhance.js adds the copy and a spacer). */
+:root[data-jt="on"][data-jt-sponsor-tag="on"] [data-jt-tag-clamp]::before {
+  content: "";
+  float: right;
+  width: 0;
+  height: calc(var(--jt-tag-above, 1) * 1lh);
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] .jt-tag-float {
+  float: right;
+  clear: right;
+  margin-left: 0.4em;
+  color: var(--jt-ad);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] [data-jt-tag-clamped]::after {
+  content: none !important;
+}
+
+:root:not([data-jt="on"][data-jt-sponsor-tag="on"]) .jt-tag-float {
+  display: none;
+}
+
+/* The same on the watch page, after the title. It comes from the card you
+   clicked or from SponsorBlock's label by the title, which is hidden
+   (watch.js marks both). */
+:root[data-jt="on"][data-jt-sponsor-tag="on"] [data-jt-sb-title="ad"]::after {
+  content: "#ad";
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] [data-jt-sb-title="promo"]::after {
+  content: "#promo";
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] [data-jt-sb-title]::after {
+  margin-left: 0.4em;
+  color: var(--jt-ad);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:root[data-jt="on"][data-jt-sponsor-tag="on"] #categoryPillParent[data-jt-sb-hidden] {
+  display: none !important;
+}
+
+/* ---------- Extra shelves on Home ---------- */
+/* Every shelf YouTube puts in Home ("Top news", Trending, posts, topics…).
+   Shorts shelves have their own setting. This leaves only the grid of
+   videos. */
+
+/* Every kind of row on Home that isn't a video, wherever it sits: shelves,
+   news, posts, banners and others. The empty Home message stays (the search
+   page needs it), and Shorts shelves are left to the Shorts setting. One
+   selector per tag, so each is only tested on its own elements. */
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-rich-section-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-rich-shelf-renderer:not([is-shorts]):not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-horizontal-card-list-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] grid-shelf-view-model:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] yt-section-group-view-model:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] yt-lp-section-group-view-model:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-brand-video-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-destination-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-recognition-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-ticket-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-merch-shelf-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-statement-banner-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-background-promo-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] yt-premium-spotlight-banner-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-chips-shelf-with-video-shelf-ghost-card-view-model:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-post-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+:root[data-jt="on"][data-jt-hide-home-shelves="on"] ytd-browse[page-subtype="home"] ytd-backstage-post-thread-renderer:not(:has(ytd-feed-nudge-renderer, ytd-rich-shelf-renderer[is-shorts], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)) {
+  display: none !important;
+}

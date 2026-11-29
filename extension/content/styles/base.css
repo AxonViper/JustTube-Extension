@@ -1,0 +1,851 @@
+/*
+ * Flat styles for YouTube's parts.
+ *
+ * Rules use YouTube's element names first, then classes. Where YouTube uses two
+ * spellings of a class, both are matched. Nothing here hides anything.
+ */
+
+/*
+ * Selectors are listed one by one, never ending in an :is(…) list, because that
+ * list is tested on every element on the page and slows it down. `:not(jt-w…)`
+ * only adds weight: nothing is called jt-w, so it always matches.
+ */
+
+/* ---------- Typography: Inter everywhere ---------- */
+/* "JustTube Inter" is added by shared/fonts.js. Captions are left out so
+   your caption font settings still work. Simple selectors only, since this
+   rule touches every element. */
+
+:root[data-jt="on"] {
+  --jt-font: "JustTube Inter", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--jt-font) !important;
+}
+
+:root[data-jt="on"] *:not(.ytp-caption-segment) {
+  font-family: var(--jt-font) !important;
+}
+
+/* ---------- Global: no glass, no rim light ---------- */
+
+/* Glow layers YouTube adds inside buttons. */
+:root[data-jt="on"] yt-light-shape {
+  display: none !important;
+}
+
+:root[data-jt="on"] .ytSpecButtonShapeNextEnableBackdropFilterExperiment {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-jt="on"] ::selection {
+  background: color-mix(in srgb, var(--jt-accent) 22%, transparent);
+}
+
+/* ---------- Top bar ---------- */
+
+:root[data-jt="on"] ytd-masthead #background,
+:root[data-jt="on"] ytd-app #frosted-glass {
+  background: var(--jt-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Line under the top bar. On pages with a chip bar, YouTube hides the top
+   bar's background and uses #frosted-glass behind both rows instead. */
+:root[data-jt="on"] ytd-masthead #background,
+:root[data-jt="on"] ytd-app #frosted-glass:is(.with-chipbar, .loading-with-chipbar) {
+  border-bottom: var(--jt-line) solid var(--jt-hairline);
+}
+
+/* That background grows to 112px to sit behind the chips. Without chips it
+   left an empty bar that flashed on page changes, so it stays the top bar's
+   height and the chips get their own background. */
+:root[data-jt="on"] ytd-app #frosted-glass:is(.with-chipbar, .loading-with-chipbar) {
+  height: var(--ytd-masthead-height, 56px) !important;
+}
+
+:root[data-jt="on"] ytd-feed-filter-chip-bar-renderer:not([not-sticky], [transparent-background]) #chips-wrapper {
+  background-color: var(--jt-bg) !important;
+  border-bottom: var(--jt-line) solid var(--jt-hairline);
+}
+
+/* ---------- Search box ---------- */
+
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentInputBox,
+:root[data-jt="on"] ytd-searchbox #container.ytd-searchbox {
+  /* Same left edge focused or not (YouTube removes a 32px margin on focus). */
+  margin-left: 0 !important;
+  padding-left: 16px !important;
+  transition: none !important;
+  background: var(--jt-bg) !important;
+  border: var(--jt-line) solid var(--jt-hairline-strong) !important;
+  border-right: 0 !important;
+  /* Pill shaped, like YouTube's and the settings page's. */
+  border-radius: 40px 0 0 40px !important;
+  box-shadow: none !important;
+}
+
+/* Hover: the outline gets a bit brighter (the same when focused). */
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentInputBox,
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentSearchButton {
+  transition: border-color 150ms ease, background-color 150ms ease !important;
+}
+
+:root[data-jt="on"] yt-searchbox:hover .ytSearchboxComponentInputBox,
+:root[data-jt="on"] yt-searchbox:hover .ytSearchboxComponentSearchButton {
+  border-color: var(--jt-text-3) !important;
+}
+
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentInputBoxHasFocus,
+:root[data-jt="on"] yt-searchbox:focus-within .ytSearchboxComponentInputBox {
+  border-color: var(--jt-text-3) !important;
+}
+
+/* The search icon that slides in on focus stays still. */
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentInnerSearchIcon {
+  display: none !important;
+}
+
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentSearchButton,
+:root[data-jt="on"] ytd-searchbox #search-icon-legacy {
+  background: var(--jt-surface) !important;
+  border: var(--jt-line) solid var(--jt-hairline-strong) !important;
+  border-radius: 0 40px 40px 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentSearchButton:hover {
+  background: var(--jt-surface-hover) !important;
+}
+
+:root[data-jt="on"] yt-searchbox .ytSearchboxComponentSuggestionsContainer {
+  background: var(--jt-bg) !important;
+  border: var(--jt-line) solid var(--jt-hairline) !important;
+  border-radius: var(--jt-r-lg) !important;
+  box-shadow: none !important;
+}
+
+:root[data-jt="on"] #voice-search-button button,
+:root[data-jt="on"] #voice-search-button .ytSpecButtonShapeNextHost {
+  background: transparent !important;
+}
+
+:root[data-jt="on"] #voice-search-button button:hover {
+  background: var(--jt-surface) !important;
+}
+
+/* ---------- Buttons ---------- */
+
+:root[data-jt="on"] .ytSpecButtonShapeNextHost,
+:root[data-jt="on"] .yt-spec-button-shape-next {
+  border-radius: var(--jt-r-sm) !important;
+  box-shadow: none !important;
+}
+
+:root[data-jt="on"] .ytSpecButtonShapeNextSegmentedStart,
+:root[data-jt="on"] .yt-spec-button-shape-next--segmented-start {
+  border-radius: var(--jt-r-sm) 0 0 var(--jt-r-sm) !important;
+}
+
+:root[data-jt="on"] .ytSpecButtonShapeNextSegmentedEnd,
+:root[data-jt="on"] .yt-spec-button-shape-next--segmented-end {
+  border-radius: 0 var(--jt-r-sm) var(--jt-r-sm) 0 !important;
+}
+
+/* The line between Like and Dislike. */
+:root[data-jt="on"] .ytSpecButtonShapeNextSegmentedStart::after,
+:root[data-jt="on"] .yt-spec-button-shape-next--segmented-start::after {
+  background: var(--jt-hairline-strong) !important;
+}
+
+/* Hover and press effects follow the button's shape. */
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) :where(yt-touch-feedback-shape):not(.jt-w),
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .ytSpecTouchFeedbackShapeHost,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .ytSpecTouchFeedbackShapeStroke,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .ytSpecTouchFeedbackShapeFill,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .ytSpecTouchFeedbackShapeHoverEffect,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .yt-spec-touch-feedback-shape,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .yt-spec-touch-feedback-shape__stroke,
+:root[data-jt="on"] :is(.ytSpecButtonShapeNextHost, .yt-spec-button-shape-next, .ytChipShapeChip) .yt-spec-touch-feedback-shape__fill {
+  border-radius: inherit !important;
+}
+
+/* ---------- Video card hover ---------- */
+/* YouTube grows a tinted box behind the card. This makes it a soft rounded
+   fade instead. */
+
+:root[data-jt="on"] :is(.ytSpecTouchFeedbackShapeThumbnailSizeLarge, .ytSpecTouchFeedbackShapeThumbnailSizeMedium, .ytLockupViewModelHost > yt-touch-feedback-shape) .ytSpecTouchFeedbackShapeFill,
+:root[data-jt="on"] :is(.ytSpecTouchFeedbackShapeThumbnailSizeLarge, .ytSpecTouchFeedbackShapeThumbnailSizeMedium, .ytLockupViewModelHost > yt-touch-feedback-shape) .ytSpecTouchFeedbackShapeStroke,
+:root[data-jt="on"] :is(.ytSpecTouchFeedbackShapeThumbnailSizeLarge, .ytSpecTouchFeedbackShapeThumbnailSizeMedium, .ytLockupViewModelHost > yt-touch-feedback-shape) .ytSpecTouchFeedbackShapeHoverEffect {
+  border-radius: var(--jt-r-lg) !important;
+}
+
+:root[data-jt="on"] .ytSpecTouchFeedbackShapeThumbnailSizeSmall .ytSpecTouchFeedbackShapeFill,
+:root[data-jt="on"] .ytSpecTouchFeedbackShapeThumbnailSizeSmall .ytSpecTouchFeedbackShapeStroke,
+:root[data-jt="on"] .ytSpecTouchFeedbackShapeThumbnailSizeSmall .ytSpecTouchFeedbackShapeHoverEffect {
+  border-radius: var(--jt-r-sm) !important;
+}
+
+:root[data-jt="on"] .ytSpecTouchFeedbackShapeHoverEffect {
+  transform: none !important;
+  transition: opacity 220ms ease !important;
+  background-color: color-mix(in srgb, var(--jt-text) 7%, transparent) !important;
+}
+
+/* ---------- Hover fades ---------- */
+/* Hover colours fade in and out instead of switching at once: buttons,
+   chips, menu items, the search button and the description. */
+:root[data-jt="on"] :where(.ytSpecButtonShapeNextHost):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-spec-button-shape-next):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.ytChipShapeChip):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :is(yt-chip-cloud-chip-renderer #chip-container):not(jt-w),
+:root[data-jt="on"] :where(ytd-popup-container :where(tp-yt-paper-item):not(.jt-w)):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(ytd-popup-container :where(yt-list-item-view-model):not(.jt-w)):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(ytd-popup-container .yt-list-item-view-model-wiz__container):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-multi-page-menu-renderer tp-yt-paper-item):not(#jt-w),
+:root[data-jt="on"] :is(ytd-multi-page-menu-renderer yt-list-item-view-model):not(#jt-w),
+:root[data-jt="on"] :where(yt-searchbox .ytSearchboxComponentSearchButton):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :is(#voice-search-button button):not(jt-w),
+:root[data-jt="on"] :is(ytd-watch-metadata #description):not(jt-w),
+:root[data-jt="on"] :is(ytd-comment-view-model #published-time-text a),
+:root[data-jt="on"] :is(yt-formatted-string a):not(#jt-w),
+:root[data-jt="on"] :where(a.yt-simple-endpoint):not(jt-w jt-w#jt-w) {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease !important;
+}
+
+/* Older cards use yt-interaction for the same effect. */
+:root[data-jt="on"] :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer) yt-interaction.extended .stroke,
+:root[data-jt="on"] :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer) yt-interaction.extended .fill {
+  border-radius: var(--jt-r-lg) !important;
+}
+
+/*
+ * Filled buttons (Subscribe) and the active chip. YouTube's colours for these
+ * can be wrong when JustTube changes the theme (white text on a white chip), so
+ * JustTube's colours are used.
+ */
+:root[data-jt="on"] .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
+:root[data-jt="on"] .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+  background: var(--jt-text) !important;
+  color: var(--jt-bg) !important;
+}
+
+:root[data-jt="on"] .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled:hover,
+:root[data-jt="on"] .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled:hover {
+  background: color-mix(in srgb, var(--jt-text) 85%, var(--jt-bg)) !important;
+}
+
+/* Subscribe everywhere, like YouTube's old button: a red pill with white
+   "Subscribe", and once subscribed a grey pill with grey "Subscribed". The
+   bell and its menu stay as they are. Signed out, a channel page's Subscribe
+   is the filled button (Join and the rest are grey). */
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button, yt-flexible-actions-view-model) .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button, yt-flexible-actions-view-model) .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+  background: var(--jt-subscribe) !important;
+  color: #fff !important;
+}
+
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button, yt-flexible-actions-view-model) .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled:hover,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button, yt-flexible-actions-view-model) .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled:hover {
+  background: var(--jt-subscribe-hover) !important;
+}
+
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .ytSpecButtonShapeNextTonal,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .yt-spec-button-shape-next--tonal {
+  background: var(--jt-subscribed) !important;
+  color: var(--jt-subscribed-text) !important;
+}
+
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .ytSpecButtonShapeNextTonal:hover,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .yt-spec-button-shape-next--tonal:hover {
+  background: var(--jt-subscribed-hover) !important;
+}
+
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .ytSpecButtonShapeNextHost,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .yt-spec-button-shape-next,
+:root[data-jt="on"] yt-flexible-actions-view-model .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
+:root[data-jt="on"] yt-flexible-actions-view-model .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+}
+
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .ytSpecButtonShapeNextHost,
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .yt-spec-button-shape-next {
+  /* No colour fade on Subscribe, since it made the click feel slow. */
+  transition: none !important;
+}
+
+/* …except Subscribe's colour: red ↔ grey fades over 400ms. YouTube keeps the
+   same <button> and swaps its class, so a transition works. Not the bell
+   beside it, which is grey either way. */
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .ytSpecButtonShapeNextHost:not(#notification-preference-button *),
+:root[data-jt="on"] :is(ytd-subscribe-button-renderer, yt-subscribe-button-view-model, .ytSubscribeButtonViewModelHost, #subscribe-button) .yt-spec-button-shape-next:not(#notification-preference-button *) {
+  transition: background-color 400ms ease-in-out, color 400ms ease-in-out !important;
+}
+
+/* YouTube's Subscribe click animation: a coloured flash behind the button,
+   the button growing to its new width, and sparkles. Here the button turns
+   grey at its new width straight away, and only the sparkles (and the bell's
+   wiggle) play. */
+:root[data-jt="on"] yt-animated-action .ytAnimatedActionBackgroundContainer {
+  display: none !important;
+}
+
+:root[data-jt="on"] :where(ytd-subscribe-button-renderer):not(.jt-w),
+:root[data-jt="on"] .ytSubscribeButtonViewModelHost {
+  transition: none !important;
+}
+
+/* The sparkles go on their own layer, so the row around them isn't redrawn. */
+:root[data-jt="on"] yt-animated-action > .ytAnimatedActionLottie {
+  will-change: transform;
+}
+
+/* The sparkles start pink and turn red: here they're red from the start.
+   Lottie draws colours as fill="rgb(…)" attributes, which CSS can change. */
+:root[data-jt="on"] yt-animated-action .ytAnimatedActionLottie [fill^="rgb("] {
+  fill: var(--jt-subscribe) !important;
+}
+
+:root[data-jt="on"] .ytChipShapeActive:not(jt-w#jt-w),
+:root[data-jt="on"] :is(yt-chip-cloud-chip-renderer[selected] #chip-container) {
+  background: var(--jt-text) !important;
+  color: var(--jt-bg) !important;
+}
+
+/* Outline buttons (e.g. Sign in) get a thin line instead of a thick border. */
+:root[data-jt="on"] .ytSpecButtonShapeNextOutline,
+:root[data-jt="on"] .yt-spec-button-shape-next--outline {
+  border-color: var(--jt-hairline-strong) !important;
+}
+
+/* ---------- Chips (filter bar) ---------- */
+
+:root[data-jt="on"] :where(.ytChipShapeChip):not(jt-w#jt-w),
+:root[data-jt="on"] :is(yt-chip-cloud-chip-renderer #chip-container) {
+  border-radius: var(--jt-r-sm) !important;
+  box-shadow: none !important;
+}
+
+:root[data-jt="on"] .ytChipShapeInactive {
+  background: var(--jt-surface) !important;
+}
+
+:root[data-jt="on"] .ytChipShapeInactive:hover {
+  background: var(--jt-surface-hover) !important;
+}
+
+/* The fading arrows at the ends of the chip bar are solid. */
+:root[data-jt="on"] yt-chip-cloud-renderer #left-arrow::before,
+:root[data-jt="on"] yt-chip-cloud-renderer #right-arrow::before,
+:root[data-jt="on"] yt-chip-cloud-renderer #left-arrow::after,
+:root[data-jt="on"] yt-chip-cloud-renderer #right-arrow::after {
+  background: none !important;
+}
+
+:root[data-jt="on"] yt-chip-cloud-renderer #left-arrow,
+:root[data-jt="on"] yt-chip-cloud-renderer #right-arrow {
+  background: var(--jt-bg) !important;
+}
+
+/* ---------- Sidebar ---------- */
+
+:root[data-jt="on"] ytd-guide-entry-renderer,
+:root[data-jt="on"] ytd-guide-entry-renderer :where(tp-yt-paper-item):not(#jt-w),
+:root[data-jt="on"] ytd-guide-entry-renderer :where(yt-interaction):not(#jt-w),
+:root[data-jt="on"] ytd-guide-entry-renderer #endpoint,
+:root[data-jt="on"] ytd-mini-guide-entry-renderer {
+  border-radius: var(--jt-r-sm) !important;
+}
+
+:root[data-jt="on"] ytd-guide-entry-renderer tp-yt-paper-item {
+  min-height: var(--jt-guide-item) !important;
+}
+
+:root[data-jt="on"] ytd-guide-entry-renderer[active] tp-yt-paper-item,
+:root[data-jt="on"] ytd-mini-guide-entry-renderer[aria-selected="true"] {
+  background: var(--jt-surface) !important;
+}
+
+:root[data-jt="on"] ytd-guide-entry-renderer:not([active]) tp-yt-paper-item:hover {
+  background: var(--jt-surface) !important;
+}
+
+:root[data-jt="on"] ytd-guide-section-renderer,
+:root[data-jt="on"] ytd-guide-signin-promo-renderer {
+  border-bottom-color: var(--jt-hairline) !important;
+}
+
+/* ---------- Thumbnails ---------- */
+
+:root[data-jt="on"] :is(ytd-thumbnail a#thumbnail),
+:root[data-jt="on"] :is(ytd-thumbnail #thumbnail):not(jt-w),
+:root[data-jt="on"] :where(ytd-thumbnail[size]::before):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] ytd-playlist-thumbnail:not(jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-playlist-thumbnail #thumbnail):not(jt-w),
+:root[data-jt="on"] yt-thumbnail-view-model:not(jt-w#jt-w),
+:root[data-jt="on"] :where(.ytThumbnailViewModelHost):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-thumbnail-view-model):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.ytCollectionsStackCollectionStack1):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.ytCollectionsStackCollectionStack2):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-collections-stack__collection-stack1):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-collections-stack__collection-stack2):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.shortsLockupViewModelHostThumbnailParentContainer):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :where(.shortsLockupViewModelHostOutsideMetadata):not(jt-w jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-video-preview #media-container):not(jt-w),
+:root[data-jt="on"] :is(ytd-video-preview #inline-preview-player):not(jt-w) {
+  border-radius: var(--jt-r-md) !important;
+}
+
+/* Small badges on thumbnails (duration, LIVE…). */
+:root[data-jt="on"] badge-shape:not(.jt-w),
+:root[data-jt="on"] .ytBadgeShapeHost:not(jt-w),
+:root[data-jt="on"] .badge-shape-wiz:not(jt-w),
+:root[data-jt="on"] ytd-thumbnail-overlay-time-status-renderer:not(.jt-w),
+:root[data-jt="on"] :is(ytd-badge-supported-renderer .badge) {
+  border-radius: var(--jt-r-xs) !important;
+}
+
+/* The watched bar on thumbnails: solid red. */
+:root[data-jt="on"] :where(.ytwThumbnailOverlayResumePlaybackRendererThumbnailOverlayResumePlaybackProgress):not(jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-thumbnail-overlay-resume-playback-renderer #progress) {
+  background: var(--jt-accent) !important;
+}
+
+/* Chapter lists in search results. */
+:root[data-jt="on"] ytd-expandable-metadata-renderer {
+  border-radius: var(--jt-r-md) !important;
+  background: var(--jt-surface) !important;
+}
+
+/* ---------- Grids & lists ---------- */
+
+:root[data-jt="on"] ytd-rich-grid-renderer {
+  --ytd-rich-grid-item-margin: var(--jt-grid-gap) !important;
+  --ytd-rich-grid-row-margin: var(--jt-grid-row) !important;
+}
+
+:root[data-jt="on"] ytd-section-list-renderer[page-subtype="search"] ytd-video-renderer,
+:root[data-jt="on"] ytd-search ytd-video-renderer {
+  margin-top: var(--jt-list-gap) !important;
+}
+
+:root[data-jt="on"] ytd-search ytd-video-renderer:first-child {
+  margin-top: 0 !important;
+}
+
+/* ---------- Menus, dialogs, panels, tooltips ---------- */
+
+:root[data-jt="on"] :where(ytd-menu-popup-renderer):not(.jt-w),
+:root[data-jt="on"] :where(ytd-multi-page-menu-renderer):not(.jt-w),
+:root[data-jt="on"] :where(yt-sheet-view-model):not(.jt-w),
+:root[data-jt="on"] .ytSheetViewModelContextual,
+:root[data-jt="on"] :where(tp-yt-paper-dialog):not(.jt-w),
+:root[data-jt="on"] :where(ytd-unified-share-panel-renderer):not(.jt-w),
+:root[data-jt="on"] :where(ytd-add-to-playlist-renderer):not(.jt-w),
+:root[data-jt="on"] :where(yt-contextual-sheet-layout):not(.jt-w) {
+  background: var(--jt-bg) !important;
+  border: var(--jt-line) solid var(--jt-hairline) !important;
+  border-radius: var(--jt-r-lg) !important;
+  box-shadow: none !important;
+}
+
+/* Sometimes the dropdown has the shadow instead of what's inside it. */
+:root[data-jt="on"] tp-yt-iron-dropdown,
+:root[data-jt="on"] tp-yt-iron-dropdown #contentWrapper,
+:root[data-jt="on"] tp-yt-iron-dropdown #contentWrapper > * {
+  box-shadow: none !important;
+}
+
+:root[data-jt="on"] ytd-engagement-panel-section-list-renderer {
+  border-radius: var(--jt-r-lg) !important;
+  box-shadow: none !important;
+  border: var(--jt-line) solid var(--jt-hairline) !important;
+}
+
+:root[data-jt="on"] tp-yt-paper-tooltip #tooltip,
+:root[data-jt="on"] tp-yt-paper-tooltip .tp-yt-paper-tooltip[style-target="tooltip"] {
+  border-radius: var(--jt-r-xs) !important;
+  box-shadow: none !important;
+}
+
+/* Notices. */
+:root[data-jt="on"] tp-yt-paper-toast:not(jt-w),
+:root[data-jt="on"] :is(yt-notification-action-renderer tp-yt-paper-toast) {
+  border-radius: var(--jt-r-sm) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Watch page ---------- */
+
+/* Player. */
+:root[data-jt="on"] ytd-watch-flexy:not([theater]):not([fullscreen]) #ytd-player,
+:root[data-jt="on"] ytd-watch-flexy:not([theater]):not([fullscreen]) #ytd-player .html5-video-player {
+  border-radius: var(--jt-r-md) !important;
+}
+
+/* Description. */
+:root[data-jt="on"] ytd-watch-metadata #description {
+  background: var(--jt-surface) !important;
+  border-radius: var(--jt-r-md) !important;
+}
+
+/* The inside takes the box's colour, so the hover covers the whole box. */
+:root[data-jt="on"] ytd-watch-metadata #description-inner {
+  background: transparent !important;
+}
+
+/* Highlighted only while folded (clicking anywhere opens it). */
+:root[data-jt="on"] ytd-watch-metadata[description-collapsed] #description:hover {
+  background: var(--jt-surface-hover) !important;
+}
+
+/* Comment boxes, "Show more" buttons, etc. */
+:root[data-jt="on"] :is(ytd-comment-simplebox-renderer #placeholder-area),
+:root[data-jt="on"] :is(ytd-commentbox #contenteditable-root) {
+  border-bottom-color: var(--jt-hairline-strong) !important;
+}
+
+/* Playlist panel on the watch page. */
+:root[data-jt="on"] ytd-playlist-panel-renderer #container {
+  border: var(--jt-line) solid var(--jt-hairline) !important;
+  border-radius: var(--jt-r-lg) !important;
+}
+
+/* ---------- Channel page ---------- */
+
+:root[data-jt="on"] :is(yt-page-header-view-model, .yt-page-header-view-model, ytd-c4-tabbed-header-renderer) .yt-image-banner-view-model,
+:root[data-jt="on"] :is(yt-page-header-view-model, .yt-page-header-view-model, ytd-c4-tabbed-header-renderer) .ytImageBannerViewModelHost,
+:root[data-jt="on"] :is(yt-page-header-view-model, .yt-page-header-view-model, ytd-c4-tabbed-header-renderer) :where(yt-image-banner-view-model):not(.jt-w) {
+  border-radius: var(--jt-r-lg) !important;
+}
+
+:root[data-jt="on"] tp-yt-paper-tabs,
+:root[data-jt="on"] yt-tab-group-shape {
+  border-bottom: var(--jt-line) solid var(--jt-hairline) !important;
+}
+
+:root[data-jt="on"] :is(tp-yt-paper-tabs #selectionBar),
+:root[data-jt="on"] :where(.yt-tab-group-shape-wiz__slider):not(jt-w#jt-w),
+:root[data-jt="on"] :where(.ytTabGroupShapeSlider):not(jt-w#jt-w) {
+  border-bottom-color: var(--jt-text) !important;
+  background: var(--jt-text) !important;
+}
+
+/* ---------- Calm text ---------- */
+
+:root[data-jt="on"] #video-title:not(jt-w),
+:root[data-jt="on"] a#video-title-link,
+:root[data-jt="on"] :where(.ytLockupMetadataViewModelTitle):not(jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-lockup-metadata-view-model__title):not(jt-w#jt-w),
+:root[data-jt="on"] :where(.shortsLockupViewModelHostMetadataTitle):not(jt-w#jt-w),
+:root[data-jt="on"] :where(.shortsLockupViewModelHostOutsideMetadataTitle):not(jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-playlist-panel-video-renderer #video-title) {
+  font-weight: 400 !important;
+}
+
+:root[data-jt="on"] :where(ytd-watch-metadata #title h1):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :where(ytd-watch-metadata h1.ytd-watch-metadata):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :where(yt-page-header-view-model h1):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :where(.yt-page-header-view-model h1):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-shelf-renderer #title):not(#jt-w),
+:root[data-jt="on"] :is(ytd-rich-shelf-renderer #title):not(#jt-w),
+:root[data-jt="on"] :where(yt-section-header-view-model h2):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :where(.ytShelfHeaderLayoutTitle):not(jt-w#jt-w#jt-w),
+:root[data-jt="on"] :is(ytd-guide-section-renderer #guide-section-title):not(#jt-w),
+:root[data-jt="on"] :is(ytd-guide-collapsible-section-entry-renderer #header-entry #guide-section-title),
+:root[data-jt="on"] :is(ytd-item-section-header-renderer #title):not(#jt-w) {
+  font-weight: 500 !important;
+}
+
+/* Channel names and comment authors too. */
+:root[data-jt="on"] :is(ytd-video-owner-renderer #channel-name a),
+:root[data-jt="on"] #author-text:not(jt-w jt-w),
+:root[data-jt="on"] :is(#author-text span):not(jt-w) {
+  font-weight: 500 !important;
+}
+
+/* ---------- 2px lines on YouTube's dividers and outlines ---------- */
+
+:root[data-jt="on"] ytd-guide-section-renderer,
+:root[data-jt="on"] ytd-guide-signin-promo-renderer {
+  border-bottom-width: var(--jt-line) !important;
+}
+
+:root[data-jt="on"] .ytSpecButtonShapeNextOutline,
+:root[data-jt="on"] .yt-spec-button-shape-next--outline {
+  border-width: var(--jt-line) !important;
+}
+
+:root[data-jt="on"] tp-yt-paper-tabs,
+:root[data-jt="on"] yt-tab-group-shape {
+  border-bottom-width: var(--jt-line) !important;
+}
+
+:root[data-jt="on"] :where(ytd-item-section-renderer #header):not(#jt-w.jt-w),
+:root[data-jt="on"] :where(ytd-comments-header-renderer):not(#jt-w.jt-w),
+:root[data-jt="on"] #divider.ytd-expander,
+:root[data-jt="on"] :where(ytd-horizontal-card-list-renderer):not(#jt-w.jt-w) {
+  border-width: var(--jt-line) !important;
+}
+
+:root[data-jt="on"] :is(ytd-comment-simplebox-renderer #placeholder-area),
+:root[data-jt="on"] :is(ytd-commentbox #contenteditable-root) {
+  border-bottom-width: var(--jt-line) !important;
+}
+
+/* ---------- JustTube settings button (top bar) and its panel ---------- */
+/* Not only while JustTube is on: the button stays when it's off, so it can
+   be turned back on. YouTube's colours are used if JustTube's aren't there. */
+
+ytd-masthead #end > .jt-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--jt-text, var(--yt-spec-text-primary));
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+ytd-masthead #end > .jt-settings-button:hover,
+ytd-masthead #end > .jt-settings-button[aria-expanded="true"] {
+  background: var(--jt-surface-hover, var(--yt-spec-badge-chip-background));
+}
+
+ytd-masthead #end > .jt-settings-button:focus-visible {
+  outline: 2px solid var(--jt-text-3, var(--yt-spec-text-secondary));
+  outline-offset: 2px;
+}
+
+ytd-masthead #end > .jt-settings-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jt-settings-panel {
+  position: fixed;
+  z-index: 2300;
+  width: 336px; /* Then the page's own width (header-button.js). */
+  box-sizing: content-box;
+  overflow: hidden;
+  border: 1px solid var(--jt-hairline, var(--yt-spec-10-percent-layer));
+  border-radius: 12px;
+  background: var(--jt-bg, var(--yt-spec-base-background));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 0s linear 140ms;
+}
+
+.jt-settings-panel.jt-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 140ms ease, transform 140ms ease, visibility 0s;
+}
+
+.jt-settings-frame {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+  color-scheme: normal;
+}
+
+/* Shown instead of the settings page when the tab still runs JustTube from
+   before an update (header-button.js). */
+.jt-settings-updated {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  color: var(--jt-text-2, var(--yt-spec-text-secondary));
+  font: 400 1.4rem/2rem "JustTube Inter", Roboto, Arial, sans-serif;
+}
+
+.jt-settings-updated p {
+  margin: 0;
+}
+
+.jt-settings-updated .jt-settings-updated-title {
+  color: var(--jt-text, var(--yt-spec-text-primary));
+  font-weight: 600;
+}
+
+.jt-settings-updated button {
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--jt-text, var(--yt-spec-text-primary));
+  color: var(--jt-bg, var(--yt-spec-base-background));
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jt-settings-updated button:hover {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jt-settings-panel,
+  .jt-settings-panel.jt-open {
+    transition: none;
+  }
+}
+
+/* ---------- Dim thumbnails (setting) ---------- */
+/* 70% brightness until you point at the video. The player is never dimmed. */
+
+:root[data-jt="on"][data-jt-dim-thumbs="on"] :is(ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail, .jt-latest-thumb, ytd-playlist-video-thumbnail-renderer) img {
+  filter: brightness(0.7);
+  transition: filter 200ms ease;
+}
+
+:root[data-jt="on"][data-jt-dim-thumbs="on"] :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer, ytd-grid-video-renderer, ytd-playlist-video-renderer, ytd-playlist-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, .jt-channel-latest, [data-jt-hover]):hover :is(ytd-thumbnail, yt-thumbnail-view-model, ytd-playlist-thumbnail, .jt-latest-thumb, ytd-playlist-video-thumbnail-renderer) img,
+:root[data-jt="on"][data-jt-dim-thumbs="on"] [data-jt-hover] :is(ytd-thumbnail, yt-thumbnail-view-model) img {
+  filter: none;
+}
+
+/* ---------- Fade in (setting) ---------- */
+/* Things that would pop onto the page (video cards, shelves, channel cards,
+   comments, headers, JustTube's additions) fade in and rise a few pixels.
+   Only the outer card animates (a shelf, not each video in it). Uses
+   `translate`, so motion.js's glide and hover effects still work. */
+@keyframes jt-appear {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes jt-appear-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-rich-item-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-rich-section-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-video-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-playlist-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-radio-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-channel-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(yt-official-card-view-model):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(yt-lockup-view-model):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytm-shorts-lockup-view-model):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytm-shorts-lockup-view-model-v2):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-reel-item-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-grid-video-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-compact-video-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-playlist-video-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-shelf-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-reel-shelf-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(grid-shelf-view-model):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-horizontal-card-list-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-comment-thread-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-backstage-post-thread-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(ytd-playlist-header-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] :where(yt-page-header-renderer):not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *):not(.jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] .jt-channel-latest:not(:is(ytd-rich-item-renderer, ytd-rich-section-renderer, ytd-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model, ytd-horizontal-card-list-renderer, ytd-channel-renderer, yt-official-card-view-model, yt-lockup-view-model, ytd-comment-thread-renderer) *) {
+  animation: jt-appear 280ms var(--jt-ease) backwards;
+}
+
+/* Replies fade in one after another as the list opens (watch.js). Each reply
+   may be wrapped in a yt-sub-thread. */
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads, #collapsed-threads) > yt-sub-thread,
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads, #collapsed-threads) > ytd-comment-view-model,
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads, #collapsed-threads) > ytd-comment-renderer,
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads, #collapsed-threads) > ytd-comment-thread-renderer {
+  animation: jt-appear 320ms var(--jt-ease) backwards;
+}
+
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(2) { animation-delay: 40ms; }
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(3) { animation-delay: 80ms; }
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(4) { animation-delay: 120ms; }
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(n + 5) { animation-delay: 160ms; }
+
+/* Comments fade in as you scroll to them, based on the scroll position. Each
+   one is fully shown 48px into the window. Browsers without this use the
+   normal fade above. */
+@supports (animation-timeline: view()) {
+  :root[data-jt="on"][data-jt-fade-in="on"] ytd-comments ytd-comment-thread-renderer:not(ytd-comment-replies-renderer *) {
+    animation: jt-reveal linear both !important;
+    animation-timeline: view() !important;
+    animation-range: entry 0 entry 48px !important;
+  }
+}
+
+@keyframes jt-reveal {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Things filling into a card that's already there: only the fade. */
+:root[data-jt="on"][data-jt-fade-in="on"] .jt-channel-banner,
+:root[data-jt="on"][data-jt-fade-in="on"] .jt-channel-videos {
+  animation: jt-appear-fade 400ms ease backwards;
+}
+
+/* Pictures in YouTube's newer cards fade in once loaded, like the older ones
+   already do. */
+:root[data-jt="on"][data-jt-fade-in="on"] img.ytCoreImageHost {
+  transition: opacity 250ms ease, filter 200ms ease;
+}
+
+:root[data-jt="on"][data-jt-fade-in="on"] img.ytCoreImageHost:not(.ytCoreImageLoaded) {
+  opacity: 0;
+}
+
+/* A feed YouTube reloads in place (Subscriptions) only dims if it takes a
+   while, and comes back smoothly. */
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer > #contents),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer > #title-container),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer > #big-yoodle),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-item-section-renderer > #contents),
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-section-list-renderer:not(#jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-search:not(#jt-w) {
+  transition: opacity 200ms ease;
+}
+
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer[continuation-is-reloading] > #contents),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer[continuation-is-reloading] > #title-container),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-rich-grid-renderer[continuation-is-reloading] > #big-yoodle),
+:root[data-jt="on"][data-jt-fade-in="on"] :is(ytd-item-section-renderer[continuation-is-reloading] > #contents),
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-section-list-renderer[continuation-is-reloading]:not(#jt-w),
+:root[data-jt="on"][data-jt-fade-in="on"] ytd-search[continuation-is-reloading]:not(#jt-w) {
+  opacity: 0.6 !important;
+  transition: opacity 200ms ease 500ms;
+}
+
+/* Reduced motion: the same fade, without moving. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes jt-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes jt-reveal {
+    from {
+      opacity: 0;
+    }
+  }
+}

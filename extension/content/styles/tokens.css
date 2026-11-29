@@ -1,0 +1,183 @@
+/*
+ * Colours, corners and spacing.
+ *
+ * Everything is under :root[data-jt="on"], which content.js sets. These
+ * selectors are stronger than YouTube's, so they win without !important.
+ */
+
+/* ---------- JustTube palette ---------- */
+
+:root[data-jt="on"]:not([dark]) {
+  --jt-bg: #ffffff;
+  --jt-surface: #f4f4f5;
+  --jt-surface-hover: #ebebed;
+  --jt-surface-active: #e1e1e5;
+  --jt-hairline: #e7e7ea;
+  --jt-hairline-strong: #d4d4d8;
+  --jt-text: #18181b;
+  --jt-text-2: #68686f;
+  --jt-text-3: #9d9da6;
+  --jt-link: #065fd4;
+  --jt-link-hover: #0556bf;
+  --jt-suggested: #e8f0fe;
+  --jt-ad: #188038;
+  /* Subscribed button: grey. */
+  --jt-subscribed: #ececec;
+  --jt-subscribed-hover: #e0e0e0;
+  --jt-subscribed-text: #606060;
+  --jt-sidebar: #f7f7f8;
+  /* Search channel banners fade into this: a bit darker than the page. */
+  --jt-banner-shade: #ececef;
+}
+
+:root[data-jt="on"][dark] {
+  --jt-bg: #0f0f10;
+  --jt-surface: #1c1c1f;
+  --jt-surface-hover: #26262a;
+  --jt-surface-active: #303035;
+  --jt-hairline: #2a2a2e;
+  --jt-hairline-strong: #3a3a40;
+  --jt-text: #ececee;
+  --jt-text-2: #9d9da6;
+  --jt-text-3: #6e6e77;
+  --jt-link: #3ea6ff;
+  --jt-link-hover: #65b8ff;
+  --jt-suggested: #1f2a3a;
+  --jt-ad: #3fbf5c;
+  --jt-subscribed: #272727;
+  --jt-subscribed-hover: #333333;
+  --jt-subscribed-text: #aaaaaa;
+  --jt-sidebar: #161618;
+  /* Search channel banners fade into this: darker than the page. */
+  --jt-banner-shade: #000000;
+}
+
+:root[data-jt="on"] {
+  --jt-accent: #ff0033; /* YouTube red, used a little. */
+  --jt-subscribe: #ff0033; /* The red Subscribe button. */
+  --jt-subscribe-hover: #d9002b;
+  --jt-line: 1px;       /* Every divider and border. */
+  --jt-ease: cubic-bezier(0.2, 0, 0, 1); /* Sidebar and search animation. */
+  --jt-motion: 320ms;
+  /* A softer, rounded play icon (before view counts). */
+  --jt-play-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 5.6v12.8a1.6 1.6 0 0 0 2.45 1.36l10.2-6.4a1.6 1.6 0 0 0 0-2.72l-10.2-6.4A1.6 1.6 0 0 0 6.5 5.6z' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-jt="on"] {
+    --jt-motion: 0ms;
+  }
+}
+
+/* ---------- Corners ---------- */
+
+:root[data-jt="on"] {
+  --jt-r-xs: 4px;  /* Badges, tooltips. */
+  --jt-r-sm: 10px; /* Buttons, chips, sidebar items. */
+  --jt-r-md: 12px; /* Thumbnails, cards, description. */
+  --jt-r-lg: 16px; /* Menus, dialogs, panels. */
+}
+
+/* ---------- Spacing ---------- */
+
+:root[data-jt="on"] {
+  --jt-grid-gap: 24px;   /* Space between cards. */
+  --jt-grid-row: 44px;   /* Space between rows. */
+  --jt-list-gap: 24px;   /* Space between search results. */
+  --jt-guide-item: 40px; /* Sidebar item height. */
+}
+
+/* Spacing (8px grid): the gap at the page edge is twice the card gap.
+   Related things (a title and its row) are 16px apart. Sections are one row
+   gap apart (--jt-grid-row). */
+:root[data-jt="on"] {
+  --jt-page-gutter: calc(var(--jt-grid-gap) * 2);
+  --jt-group-gap: 16px;
+}
+
+/* ---------- YouTube's colours → JustTube's ---------- */
+
+/* YouTube also sets its colours on elements with [dark] or [light] (like the
+   top bar). These are changed too, but only when they match the page's
+   theme, so dark overlays on a light page stay dark. */
+:root[data-jt="on"]:not(#jt),
+:root[data-jt="on"][dark] [dark],
+:root[data-jt="on"]:not([dark]) [light] {
+  /* Surfaces */
+  --yt-sys-color-baseline--base-background: var(--jt-bg);
+  --yt-sys-color-baseline--raised-background: var(--jt-bg);
+  --yt-sys-color-baseline--menu-background: var(--jt-bg);
+  --yt-sys-color-baseline--surface-container: var(--jt-surface);
+  --yt-sys-color-baseline--additive-background: var(--jt-surface);
+  --yt-sys-color-baseline--tonal-background: var(--jt-surface);
+  --yt-sys-color-baseline--button-chip-background-hover: var(--jt-surface-hover);
+  --yt-sys-color-baseline--mono-tonal-hover: var(--jt-surface-hover);
+  --yt-sys-color-baseline--state-mono-standard-hovered: var(--jt-surface);
+  --yt-sys-color-baseline--state-mono-standard-pressed: var(--jt-surface-hover);
+  --yt-sys-color-baseline--suggested-action: var(--jt-suggested);
+
+  /* Text */
+  --yt-sys-color-baseline--text-primary: var(--jt-text);
+  --yt-sys-color-baseline--text-secondary: var(--jt-text-2);
+  --yt-sys-color-baseline--text-disabled: var(--jt-text-3);
+  --yt-sys-color-baseline--text-primary-inverse: var(--jt-bg);
+  --yt-sys-color-baseline--call-to-action: var(--jt-link);
+  --yt-sys-color-baseline--call-to-action-hover: var(--jt-link-hover);
+
+  /* Inverted (active chip, Subscribe button) */
+  --yt-sys-color-baseline--inverted-background: var(--jt-text);
+  --yt-sys-color-baseline--mono-filled-hover: color-mix(in srgb, var(--jt-text) 85%, var(--jt-bg));
+
+  /* Lines. */
+  --yt-sys-color-baseline--outline: var(--jt-hairline);
+  --yt-sys-color-baseline--outline-opaque: var(--jt-hairline);
+
+  /* No glass, glow or shadows. */
+  --yt-frosted-glass-backdrop-filter-override: none;
+  --yt-sys-color-baseline--frost-container-light: var(--jt-bg);
+  --yt-sys-color-baseline--frost-container-medium: var(--jt-bg);
+  --yt-sys-color-baseline--frost-container-semi-heavy: var(--jt-bg);
+  --yt-sys-color-baseline--frost-container-heavy: var(--jt-bg);
+  --yt-sys-color-baseline--frosted-glass-desktop: var(--jt-bg);
+  --yt-sys-color-baseline--frosted-glass-mobile: var(--jt-bg);
+  --yt-sys-color-baseline--tonal-rim: transparent;
+  --yt-sys-color-baseline--tonal-rim-inverse: transparent;
+  --yt-sys-color-baseline--outline-rim: transparent;
+  --yt-sys-color-baseline--outline-rim-inverse: transparent;
+  --yt-sys-color-baseline--solid-rim: transparent;
+  --yt-sys-color-baseline--solid-rim-inverse: transparent;
+  --yt-sys-color-baseline--tonal-wash: transparent;
+  --yt-sys-color-baseline--tonal-wash-inverse: transparent;
+  --yt-sys-color-baseline--solid-wash: transparent;
+  --yt-sys-color-baseline--solid-wash-inverse: transparent;
+  --yt-sys-color-baseline--outline-wash: transparent;
+  --yt-sys-color-baseline--shadow-medium: transparent;
+
+  /* Corners. */
+  --yt-sys-measurement--radius-min: var(--jt-r-xs);
+  --yt-sys-measurement--radius-condensed: var(--jt-r-xs);
+  --yt-sys-measurement--radius-compact: var(--jt-r-sm);
+  --yt-sys-measurement--radius-cozy: var(--jt-r-md);
+  --yt-sys-measurement--radius-comfortable: var(--jt-r-md);
+  --yt-sys-measurement--radius-expanded: var(--jt-r-sm);
+  --yt-sys-measurement--radius-prominent: var(--jt-r-sm);
+  --yt-sys-measurement--radius-hero: var(--jt-r-lg);
+  --yt-sys-measurement--radius-huge: var(--jt-r-lg);
+  --yt-sys-measurement--radius-max: var(--jt-r-lg);
+
+  /* Older names some parts still use. */
+  --yt-spec-base-background: var(--jt-bg);
+  --yt-spec-raised-background: var(--jt-bg);
+  --yt-spec-menu-background: var(--jt-bg);
+  --yt-spec-general-background-a: var(--jt-bg);
+  --yt-spec-general-background-b: var(--jt-bg);
+  --yt-spec-general-background-c: var(--jt-bg);
+  --yt-spec-text-primary: var(--jt-text);
+  --yt-spec-text-secondary: var(--jt-text-2);
+  --yt-spec-outline: var(--jt-hairline);
+  --yt-spec-10-percent-layer: var(--jt-hairline);
+  --yt-spec-badge-chip-background: var(--jt-surface);
+  --yt-spec-button-chip-background-hover: var(--jt-surface-hover);
+  --yt-spec-additive-background: var(--jt-surface);
+  --yt-spec-shadow: transparent;
+}

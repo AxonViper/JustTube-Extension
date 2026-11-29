@@ -1,0 +1,248 @@
+/*
+ * JustTube's main content script.
+ *
+ * Runs as soon as a YouTube page starts loading. It only changes the <html>
+ * element: settings go on it as data-attributes, and the stylesheets do the
+ * rest.
+ */
+(() => {
+  'use strict';
+
+  const { load, onChange, normalize, DEFAULTS } = globalThis.JustTube;
+  const { JustTubeKit } = globalThis;
+  const root = document.documentElement;
+  const CACHE_KEY = 'justtube:cache';
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  /** YouTube's own dark mode choice, saved so it can be put back. */
+  let youtubeDark = root.hasAttribute('dark');
+  let settings = readCache() ?? { ...DEFAULTS };
+
+  // ---- Cache: applies the right look straight away, before storage loads ----
+
+  function readCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      return raw ? normalize(JSON.parse(raw)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(s) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(s));
+    } catch {
+      /*
+       * Storage may be unavailable (private mode, blocked cookies). That's
+       * fine.
+       */
+    }
+  }
+
+  // ---- Theme ----
+
+  /**
+   * While JustTube is on, light/dark follows the system. When off, YouTube
+   * decides.
+   */
+  function themeIsForced(s) {
+    return s.enabled;
+  }
+
+  function wantDark(s) {
+    return themeIsForced(s) ? systemDark.matches : youtubeDark;
+  }
+
+  function setDark(on) {
+    if (on === root.hasAttribute('dark')) return;
+    if (on) root.setAttribute('dark', '');
+    else root.removeAttribute('dark');
+  }
+
+  // ---- Apply ----
+
+  /** Settings put on <html> as data-attributes for the stylesheets. */
+  const ATTRS = {
+    dimThumbnails: 'data-jt-dim-thumbs',
+    fadeIn: 'data-jt-fade-in',
+    flatPlayer: 'data-jt-flat-player',
+    // Read by quality.js.
+    quality: 'data-jt-quality',
+    adSkip: 'data-jt-ad-skip', // Also read by ads.js.
+    shorts: 'data-jt-shorts',
+    quietSidebar: 'data-jt-quiet-sidebar',
+    hideFeedChips: 'data-jt-hide-feed-chips',
+    hideVoiceSearch: 'data-jt-hide-voice',
+    youLinks: 'data-jt-you',
+    hidePlayables: 'data-jt-hide-playables',
+    hideMixes: 'data-jt-hide-mixes',
+    hideAi: 'data-jt-hide-ai',
+    searchGrid: 'data-jt-search-grid',
+    iconOnlyMiniGuide: 'data-jt-icon-guide',
+    columns: 'data-jt-columns',
+    quietPlayer: 'data-jt-quiet-player',
+    simpleWatch: 'data-jt-simple-watch',
+    moveCreate: 'data-jt-move-create',
+    groupMenu: 'data-jt-group-menu',
+    hideAds: 'data-jt-hide-ads',
+    hideMemberships: 'data-jt-hide-memberships',
+    hideChannelCard: 'data-jt-hide-channel-card',
+    hideSearchShelves: 'data-jt-hide-search-shelves',
+    hideHomeShelves: 'data-jt-hide-home-shelves',
+    sponsorTag: 'data-jt-sponsor-tag',
+    searchHome: 'data-jt-search-home',
+    hideSurveys: 'data-jt-hide-surveys',
+    subsLatestOnly: 'data-jt-subs-latest',
+    subscriptionsButton: 'data-jt-subs-button',
+    hideSuggested: 'data-jt-hide-suggested',
+    hideEndFeed: 'data-jt-hide-end-feed',
+    hideEndCards: 'data-jt-hide-end-cards',
+    hideComments: 'data-jt-hide-comments',
+    hideCommentAvatars: 'data-jt-hide-comment-avatars',
+    hideMerch: 'data-jt-hide-merch',
+    hideVideoInfo: 'data-jt-hide-video-info',
+    hideVideoButtons: 'data-jt-hide-video-buttons',
+    hideVideoChannel: 'data-jt-hide-video-channel',
+    hideVideoDescription: 'data-jt-hide-video-description',
+    hideHeader: 'data-jt-hide-header',
+  };
+
+  /** The value each of content.js's attributes should have. */
+  function attrsFor(s) {
+    const attrs = { 'data-jt': s.enabled ? 'on' : 'off' };
+    for (const [key, name] of Object.entries(ATTRS)) {
+      const v = s[key];
+      attrs[name] = typeof v === 'boolean' ? (v ? 'on' : 'off') : v;
+    }
+    // Hiding suggested videos also makes Home a search page.
+    if (s.hideSuggested) attrs['data-jt-search-home'] = 'on';
+    return attrs;
+  }
+
+  function writeAttrs(s) {
+    for (const [name, value] of Object.entries(attrsFor(s))) {
+      if (root.getAttribute(name) !== value) root.setAttribute(name, value);
+    }
+    setDark(wantDark(s));
+  }
+
+  function apply(s) {
+    settings = s;
+    writeAttrs(s);
+    JustTubeKit.applySettings(s); // Runs every feature's update().
+  }
+
+  // ---- Shorts → normal player ----
+
+  /**
+   * Where a Shorts link should go instead: the normal player, or Home for the
+   * Shorts feed.
+   */
+  function shortsToWatch(url) {
+    const m = url.pathname.match(/^\/shorts(?:\/([\w-]*))?\/?$/);
+    if (!m) return null;
+    return m[1] ? `/watch?v=${m[1]}` : '/';
+  }
+
+  function shortsRedirectOn() {
+    return settings.enabled && settings.shorts !== 'youtube';
+  }
+
+  function redirectIfShorts() {
+    if (!shortsRedirectOn()) return;
+    const target = shortsToWatch(location);
+    if (target) location.replace(target);
+  }
+
+  // Catches clicks on Shorts links before YouTube opens the Shorts player.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!shortsRedirectOn() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest('a[href*="/shorts/"]') : null;
+      if (!link) return;
+      const url = new URL(link.href, location.href);
+      const target = url.hostname === location.hostname ? shortsToWatch(url) : null;
+      if (!target) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      location.assign(target);
+    },
+    true,
+  );
+
+  // Catches every other way into Shorts (back button, links inside YouTube).
+  document.addEventListener('yt-navigate-start', redirectIfShorts);
+  document.addEventListener('yt-navigate-finish', redirectIfShorts);
+  window.addEventListener('popstate', redirectIfShorts);
+
+  // ---- No video previews on hover ----
+
+  // YouTube starts a card's preview when the pointer enters the card or its
+  // thumbnail. Stopping that event here stops the preview, while everything
+  // inside the card (title, ⋮ menu) still works.
+  const PREVIEW_HOSTS = [
+    '.ytLockupViewModelHost',
+    '.yt-lockup-view-model',
+    '.ytLockupViewModelContentImage',
+    '.yt-lockup-view-model__content-image',
+    'yt-thumbnail-view-model',
+    'ytd-thumbnail',
+    'ytd-rich-grid-media',
+    'ytd-video-renderer',
+    'ytd-compact-video-renderer',
+    'ytd-grid-video-renderer',
+  ].join(', ');
+
+  window.addEventListener(
+    'mouseenter',
+    (e) => {
+      if (!settings.enabled || settings.hoverPreview) return;
+      if (e.target instanceof Element && e.target.matches(PREVIEW_HOSTS)) e.stopImmediatePropagation();
+    },
+    true,
+  );
+
+  // Puts our attributes and theme back if something else changes them. Only
+  // content.js's own attributes are watched, since other scripts also keep page
+  // state on <html>.
+  const OWNED = Object.keys(attrsFor(DEFAULTS));
+  new MutationObserver((records) => {
+    const want = attrsFor(settings);
+    let restore = false;
+    for (const r of records) {
+      if (r.attributeName !== 'dark') {
+        restore ||= root.getAttribute(r.attributeName) !== want[r.attributeName];
+        continue;
+      }
+      const has = root.hasAttribute('dark');
+      if (!themeIsForced(settings)) {
+        youtubeDark = has; // YouTube is in charge, so its choice is just saved.
+      } else if (has !== wantDark(settings)) {
+        youtubeDark = has; // YouTube changed it: save it, then put ours back.
+        restore = true;
+      }
+    }
+    if (restore) writeAttrs(settings);
+  }).observe(root, { attributes: true, attributeFilter: ['dark', ...OWNED] });
+
+  systemDark.addEventListener('change', () => setDark(wantDark(settings)));
+
+  // 1. Applies saved or default settings straight away.
+  apply(settings);
+  redirectIfShorts();
+
+  // 2. Then the real synced settings.
+  load().then((s) => {
+    apply(s);
+    writeCache(s);
+    redirectIfShorts();
+  });
+
+  // 3. Updates live from the popup and options page.
+  onChange((s) => {
+    apply(s);
+    writeCache(s);
+  });
+})();
