@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "JustTube for YouTube",
   "short_name": "JustTube",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A calmer YouTube: flat, minimal and customisable. Strips the glassy effects and visual noise while keeping YouTube's look.",
   "homepage_url": "https://github.com/AxonViper/JustTube",
   "icons": {
@@ -70,7 +70,6 @@
     {
       "resources": [
         "fonts/*.woff2",
-        "audio/*.ogg",
         "popup/popup.html"
       ],
       "matches": [
@@ -97,9 +96,6 @@
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
-          "none"
-        ],
-        "optional": [
           "browsingActivity"
         ]
       }

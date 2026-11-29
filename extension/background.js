@@ -1,9 +1,10 @@
 /*
  * Background script. Gets dislike counts from the Return YouTube Dislike API
- * for the content script.
+ * for the content script, and hands it the waiting music.
  *
- * The request is made here because YouTube's page blocks it. Only the video ID
- * is sent, no cookies.
+ * The dislike request is made here because YouTube's page blocks it. Only the
+ * video ID is sent, no cookies. The music is read here too: Chrome logs an
+ * error when a content script on youtube.com fetches an extension file.
  */
 'use strict';
 
@@ -23,7 +24,32 @@ async function fetchDislikes(id) {
   }
 }
 
+let liftMusic = null;
+
+// The music file as base64 text, which messages can carry in every browser.
+function getLiftMusic() {
+  liftMusic ??= fetch(api.runtime.getURL('audio/lift.ogg'))
+    .then((r) => r.arrayBuffer())
+    .then((b) => {
+      const bytes = new Uint8Array(b);
+      let text = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(text);
+    })
+    .catch(() => {
+      liftMusic = null;
+      return null;
+    });
+  return liftMusic;
+}
+
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'jt:lift-music') {
+    getLiftMusic().then((data) => sendResponse({ data }));
+    return true;
+  }
   if (!msg || msg.type !== 'jt:dislikes' || typeof msg.videoId !== 'string' || !VIDEO_ID.test(msg.videoId)) return false;
   fetchDislikes(msg.videoId).then((votes) => sendResponse(votes ?? { dislikes: null, likes: null }));
   return true; // Keeps the message open for the reply.

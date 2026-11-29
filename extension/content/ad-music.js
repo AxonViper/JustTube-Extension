@@ -29,9 +29,19 @@
   }
   globalThis.JustTubeKit.onSettings(setAllowed);
 
+  // Asks the background script for the music, as base64 text.
+  async function loadMusic() {
+    if (!api.runtime?.id) throw new Error('extension was reloaded');
+    const res = await api.runtime.sendMessage({ type: 'jt:lift-music' });
+    if (!res?.data) throw new Error('no music');
+    const text = atob(res.data);
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return bytes.buffer;
+  }
+
   function getBuffer() {
-    loading ??= fetch(api.runtime.getURL('audio/lift.ogg'))
-      .then((r) => r.arrayBuffer())
+    loading ??= loadMusic()
       .then((b) => ctx.decodeAudioData(b))
       .then((b) => (buffer = b))
       .catch((err) => {
