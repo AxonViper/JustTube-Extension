@@ -39,9 +39,9 @@ I made this for myself so you may not be a fan of all my design decisions, but f
 
 ## Install
 
-**Chrome, Edge, Brave:** go to `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the `extension` folder.
+**Chrome, Edge, Brave:** Download Link: coming soon
 
-**Firefox:** go to `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `extension/manifest.json`.
+**Firefox:** Download Link: coming soon
 
 ---
 
