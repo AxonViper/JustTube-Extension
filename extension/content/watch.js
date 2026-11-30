@@ -230,11 +230,22 @@
   // ---- Up next panel: resize the player when its space changes ----
 
   let panelMode = null;
+  let upNextHidden = false; // Another extension hides Up next (hiddenElsewhere).
 
   /** Live chat (or chat replay) is showing and not hidden with "Hide chat". */
   function chatOpen(flexy) {
     const chat = flexy?.querySelector('#chat');
     return !!chat && flexy.hasAttribute('should-stamp-chat') && !chat.hidden && !chat.hasAttribute('collapsed');
+  }
+
+  /**
+   * Another extension (Unhook, for one) hides the suggested videos. The panel
+   * would open empty, so its tab is hidden instead.
+   */
+  function hiddenElsewhere(flexy) {
+    if (settings.hideSuggested || !flexy || flexy.classList.contains('show-skeleton')) return false;
+    const items = flexy.querySelector('#related ytd-watch-next-secondary-results-renderer #items');
+    return !!items?.firstElementChild && typeof items.checkVisibility === 'function' && !items.checkVisibility();
   }
 
   function syncPanelMode() {
@@ -247,9 +258,16 @@
     // Suggested videos hidden (focus.css): unless there's a playlist or open
     // chat, the side column is hidden.
     const empty = settings.enabled && !!settings.hideSuggested && !flexy?.hasAttribute('playlist') && !chatOpen(flexy);
+    upNextHidden = mode && !flexy.hasAttribute('playlist') && hiddenElsewhere(flexy);
+    if (upNextHidden) {
+      upNextWant = false;
+      clearTimeout(upNextTimer);
+      upNextPanel()?.removeAttribute('data-jt-upnext-open');
+    }
     for (const f of document.querySelectorAll('ytd-watch-flexy')) {
       const mine = f === flexy;
       kit.setFlag(f, 'data-jt-panel', mode && mine);
+      kit.setFlag(f, 'data-jt-upnext-hidden', upNextHidden && mine);
       kit.setFlag(f, 'data-jt-chat-open', chat && mine);
       kit.setFlag(f, 'data-jt-panel-empty', empty && mine);
     }
@@ -274,10 +292,14 @@
   let upNextTimer = 0;
   let upNextWant = false;
   let upNextSuppressed = false;
+  let upNextZone = 24; // The hover strip's width now (syncUpNextZone).
   // The icon rail on the left (see below).
   let peekTimer = 0;
   let peekOutTimer = 0;
   let peekWant = false;
+  // The full sidebar just closed: the rail waits until the pointer has left ☰
+  // and the left edge, so closing with ☰ doesn't bring it straight back.
+  let peekBlocked = false;
   let expandingUntil = 0; // ☰ is widening the rail into the sidebar until then.
 
   function upNextPanel() {
@@ -285,6 +307,7 @@
   }
 
   function setUpNext(want) {
+    if (upNextHidden) want = false;
     if (want === upNextWant) return;
     upNextWant = want;
     clearTimeout(upNextTimer);
@@ -300,12 +323,19 @@
     return width < window.innerWidth && e.clientX >= width - 1;
   }
 
+  /** In the hover strip at the right edge, going by where the pointer is.
+   * Firefox's overlay scrollbar sits over the strip and takes its events, so
+   * the target can't be trusted there. */
+  function atRightEdge(e) {
+    return e.clientX >= window.innerWidth - upNextZone;
+  }
+
   function onPointerOver(e) {
     if (!on() || e.pointerType === 'touch') return;
     const target = e.target instanceof Element ? e.target : null;
     if (target) syncPeekHover(target);
     if (!panelMode) return;
-    const panel = !!target?.closest('ytd-watch-flexy #secondary') || overScrollbar(e);
+    const panel = !!target?.closest('ytd-watch-flexy #secondary') || overScrollbar(e) || atRightEdge(e);
     if (!panel) upNextSuppressed = false;
     setUpNext(panel && !upNextSuppressed);
   }
@@ -318,7 +348,7 @@
   }
 
   function onPointerMove(e) {
-    if (on() && panelMode && !upNextSuppressed && overScrollbar(e)) setUpNext(true);
+    if (on() && panelMode && !upNextSuppressed && (overScrollbar(e) || atRightEdge(e))) setUpNext(true);
   }
 
   function onUpNextClick(e) {
@@ -389,6 +419,7 @@
     // 24px).
     const gap = panelMode && edges ? html.clientWidth - edges.right - 12 : 24;
     const right = Math.max(24, Math.min(UPNEXT_ZONE, gap));
+    upNextZone = right;
     const value = `${Math.round(right)}px`;
     if (html.style.getPropertyValue('--jt-upnext-zone') !== value) html.style.setProperty('--jt-upnext-zone', value);
   }
@@ -467,7 +498,23 @@
     const drawer = target.closest('tp-yt-app-drawer#guide');
     const inRail = !!drawer && !drawer.hasAttribute('opened') && !!target.closest('#contentContainer');
     const onMenuButton = !!target.closest('ytd-masthead #guide-button');
-    setPeek(target === guideZone || inRail || onMenuButton);
+    const over = target === guideZone || inRail || onMenuButton;
+    if (peekBlocked && over) return;
+    peekBlocked = false;
+    setPeek(over);
+  }
+
+  /** Blocks the rail when the full sidebar closes (see peekBlocked). */
+  function watchDrawer(drawer) {
+    let open = drawer.hasAttribute('opened');
+    new MutationObserver(() => {
+      const now = drawer.hasAttribute('opened');
+      if (open && !now && on() && location.pathname === '/watch') {
+        peekBlocked = true;
+        setPeek(false);
+      }
+      open = now;
+    }).observe(drawer, { attributes: true, attributeFilter: ['opened'] });
   }
 
   // ---- A watch page loaded from scratch (watch.css, data-jt-watch-load) ----
@@ -646,6 +693,11 @@
     });
   }
 
+  /** poster.js sets it in the page (see there for why). */
+  function setPoster(url) {
+    document.dispatchEvent(new CustomEvent('justtube:poster', { detail: url }));
+  }
+
   function videoStarted(video) {
     return video.readyState >= 2 && video.currentTime > 0;
   }
@@ -698,10 +750,9 @@
     if (id === posterId) return;
     posterId = id;
     player.setAttribute('data-jt-starting', '');
-    const fallback = `url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
-    player.style.setProperty('--jt-poster', fallback);
+    setPoster(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
     posterFor(id).then((url) => {
-      if (posterId === id) player.style.setProperty('--jt-poster', `url("${url}")`);
+      if (posterId === id) setPoster(url);
     });
     // The video is already playing, so there's nothing to cover.
     if (videoStarted(video) && video.src && !video.paused) player.removeAttribute('data-jt-starting');
@@ -779,6 +830,7 @@
       });
       schedule();
     });
+    kit.whenElement('tp-yt-app-drawer#guide').then(watchDrawer);
     kit.whenElement('ytd-popup-container').then((popups) => {
       new MutationObserver(syncActionsMenu).observe(popups, { childList: true, subtree: true });
     });

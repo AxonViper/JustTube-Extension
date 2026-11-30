@@ -780,14 +780,15 @@ ytd-masthead #end > .jt-settings-button svg {
 :root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(4) { animation-delay: 120ms; }
 :root[data-jt="on"][data-jt-fade-in="on"] ytd-comment-replies-renderer :is(#expander-contents > #contents, #expanded-threads) > :nth-child(n + 5) { animation-delay: 160ms; }
 
-/* Comments fade in as you scroll to them, based on the scroll position. Each
-   one is fully shown 48px into the window. Browsers without this use the
-   normal fade above. */
+/* Comments fade in when they load, and those further down also fade in as
+   you scroll to them (fully shown 48px into the window). The scroll fade
+   ends on whatever the load fade shows, so a comment loaded on screen still
+   fades in. Browsers without scroll fades use the load fade above. */
 @supports (animation-timeline: view()) {
   :root[data-jt="on"][data-jt-fade-in="on"] ytd-comments ytd-comment-thread-renderer:not(ytd-comment-replies-renderer *) {
-    animation: jt-reveal linear both !important;
-    animation-timeline: view() !important;
-    animation-range: entry 0 entry 48px !important;
+    animation: jt-appear 320ms var(--jt-ease) backwards, jt-reveal linear both !important;
+    animation-timeline: auto, view() !important;
+    animation-range: normal, entry 0 entry 48px !important;
   }
 }
 

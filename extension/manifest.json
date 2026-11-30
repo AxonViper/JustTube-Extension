@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "JustTube for YouTube",
   "short_name": "JustTube",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A minimal, distraction-free interface that is highly customisable and sleek!",
   "homepage_url": "https://github.com/AxonViper/JustTube",
   "icons": {
@@ -60,6 +60,7 @@
       "js": [
         "content/quality.js",
         "content/ads.js",
+        "content/poster.js",
         "content/channel-page.js"
       ],
       "run_at": "document_start",

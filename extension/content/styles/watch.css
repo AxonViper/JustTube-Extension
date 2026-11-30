@@ -40,12 +40,10 @@
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-left: var(--jt-line) solid transparent;
     background: transparent;
     /* Closed, it stays in place but can't be seen or pointed at. Off screen,
        YouTube didn't always fill it or load more. */
     pointer-events: none;
-    transition: background-color 200ms ease, border-color 200ms ease;
   }
 
   & #secondary-inner {
@@ -54,6 +52,9 @@
     padding: 16px 16px 24px !important;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* The edge line and background slide with the list. */
+    border-left: var(--jt-line) solid var(--jt-hairline);
+    background: var(--jt-bg);
     /* Scrolls with the wheel, with no scrollbar of its own. */
     scrollbar-width: none;
     opacity: 0;
@@ -79,8 +80,6 @@
   }
 
   & #secondary:is([data-jt-upnext-open], :focus-within) {
-    border-left-color: var(--jt-hairline);
-    background: var(--jt-bg);
     pointer-events: auto;
   }
 
@@ -94,10 +93,6 @@
      data-jt-scrolling). */
   & #secondary-inner {
     will-change: translate, opacity;
-  }
-
-  & #secondary:is([data-jt-upnext-open], :focus-within) #secondary-inner {
-    background: var(--jt-bg);
   }
 
   & #secondary-inner[data-jt-scrolling] > * {
@@ -148,6 +143,13 @@
   & #secondary:is([data-jt-upnext-open], :focus-within)::after {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* Another extension hides the suggested videos (watch.js): no tab or hover
+     strip. The panel itself isn't hidden, since it holds YouTube's ads. */
+  &[data-jt-upnext-hidden] #secondary::before,
+  &[data-jt-upnext-hidden] #secondary::after {
+    display: none;
   }
 
   /* The video and what's under it go in the middle. */

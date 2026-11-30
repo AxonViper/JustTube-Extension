@@ -519,28 +519,45 @@
 
   const DISLIKE_BUTTON = 'ytd-watch-metadata dislike-button-view-model button, #top-level-buttons-computed dislike-button-view-model button';
 
+  /**
+   * The Return YouTube Dislike extension is on the page. Its count is used
+   * instead of ours (so it isn't shown twice); its bar is hidden in
+   * layout.css and ours stays.
+   */
+  function otherDislikes(button) {
+    if (document.querySelector('#ryd-bar-container, .ryd-tooltip')) return true;
+    for (const el of button.querySelectorAll('.yt-spec-button-shape-next__button-text-content, #text')) {
+      if (!el.closest('.jt-dislike-count') && /\d/.test(el.textContent)) return true;
+    }
+    return false;
+  }
+
   function syncDislikes() {
     const id = kit.watchVideoId();
     if (!id) return;
     const button = document.querySelector(DISLIKE_BUTTON);
     if (!button) return;
+    const other = otherDislikes(button);
+    if (other) button.querySelector('.jt-dislike-count')?.remove();
     const existing = button.querySelector('.jt-dislike-count');
     const ratio = button.closest('segmented-like-dislike-button-view-model')?.querySelector(':scope > .jt-ratio');
-    if (existing && existing.dataset.videoId === id && ratio?.dataset.videoId === id) return;
+    if ((other || existing?.dataset.videoId === id) && ratio?.dataset.videoId === id) return;
     const ticket = ++dislikeRequest;
     fetchDislikes(id).then((votes) => {
       if (ticket !== dislikeRequest || votes === null || kit.watchVideoId() !== id || !settings.showDislikes || !settings.enabled) return;
       const live = document.querySelector(DISLIKE_BUTTON);
       if (!live) return;
-      let span = live.querySelector('.jt-dislike-count');
-      if (!span) {
-        span = document.createElement('span');
-        span.className = 'jt-dislike-count';
-        live.append(span);
+      if (!otherDislikes(live)) {
+        let span = live.querySelector('.jt-dislike-count');
+        if (!span) {
+          span = document.createElement('span');
+          span.className = 'jt-dislike-count';
+          live.append(span);
+        }
+        span.dataset.videoId = id;
+        span.textContent = formatCount(votes.dislikes);
+        span.title = 'Estimated by Return YouTube Dislike';
       }
-      span.dataset.videoId = id;
-      span.textContent = formatCount(votes.dislikes);
-      span.title = 'Estimated by Return YouTube Dislike';
       syncRatio(live, id, votes);
     });
   }

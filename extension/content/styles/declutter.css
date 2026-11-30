@@ -240,40 +240,35 @@
   display: none !important;
 }
 
-/* ---------- Ads outside the player ---------- */
-/* Only hidden (nothing is blocked). Ads in the video player are left alone. */
+/* ---------- Ads in Home and search feeds ---------- */
+/* Only hidden (nothing is blocked), and only in Home and search feeds.
+   Nothing on the watch page is touched: YouTube shows an ad blocker warning
+   when the ads that go with a video ad (beside the player, in the sidebar)
+   are hidden. */
 
-/* Home: the top banner, ad cards and ad shelves. */
-:root[data-jt="on"][data-jt-hide-ads="on"] #masthead-ad:not(jt-w jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-banner-promo-renderer:not(jt-w#jt-w.jt-w),
+/* Home and other feeds: the top banner, ad cards and ad shelves. */
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse #masthead-ad:not(jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-banner-promo-renderer:not(#jt-w.jt-w),
 /* Banners are ads on Home, but other pages use them for real messages, so
    only Home's are hidden. */
 :root[data-jt="on"][data-jt-hide-ads="on"] :is(ytd-browse[page-subtype="home"] ytd-statement-banner-renderer):not(#jt-w),
 :root[data-jt="on"][data-jt-hide-ads="on"] :where(ytd-browse[page-subtype="home"] ytd-rich-section-renderer:has(ytd-statement-banner-renderer)):not(jt-w jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-page-top-ad-layout-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-rich-item-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, feed-ad-metadata-view-model, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-rich-section-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-ad-slot-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ad-slot-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-in-feed-ad-layout-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-display-ad-renderer:not(jt-w#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-page-top-ad-layout-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-rich-item-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, ad-badge-view-model, feed-ad-metadata-view-model, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-rich-section-renderer:has(ytd-ad-slot-renderer, ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer):not(#jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-ad-slot-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ad-slot-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-in-feed-ad-layout-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse ytd-display-ad-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-browse yt-lockup-view-model:has(ad-badge-view-model, feed-ad-metadata-view-model):not(#jt-w),
 /* Search. */
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search-pyv-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-sparkles-text-search-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-sparkles-web-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-promoted-video-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
-:root[data-jt="on"][data-jt-hide-ads="on"] yt-lockup-view-model:has(ad-badge-view-model, feed-ad-metadata-view-model):not(#jt-w.jt-w),
-/* Watch page: ads beside the player and in the sidebar. */
-:root[data-jt="on"][data-jt-hide-ads="on"] #player-ads:not(jt-w jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-companion-slot-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-action-companion-ad-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-image-companion-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-shopping-companion-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-compact-promoted-video-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-compact-promoted-item-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-ads-engagement-panel-content-renderer:not(jt-w#jt-w.jt-w),
-:root[data-jt="on"][data-jt-hide-ads="on"] ytd-engagement-panel-section-list-renderer[target-id^="engagement-panel-ads"]:not(jt-w#jt-w) {
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-search-pyv-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-promoted-sparkles-text-search-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-promoted-sparkles-web-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-promoted-video-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-ad-slot-renderer:not(#jt-w.jt-w),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer:only-child),
+:root[data-jt="on"][data-jt-hide-ads="on"] ytd-search yt-lockup-view-model:has(ad-badge-view-model, feed-ad-metadata-view-model):not(#jt-w) {
   display: none !important;
 }
 

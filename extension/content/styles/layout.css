@@ -1330,6 +1330,13 @@
   white-space: nowrap;
 }
 
+/* The Return YouTube Dislike extension's own bar: ours is shown instead.
+   (Its count is kept; see enhance.js.) */
+:root[data-jt="on"] #ryd-bar-container,
+:root[data-jt="on"] .ryd-tooltip {
+  display: none !important;
+}
+
 /* Like/dislike bar: a 3px bar under the Like | Dislike pill. Likes in the
    text colour, the rest grey. */
 :root[data-jt="on"] segmented-like-dislike-button-view-model:has(> .jt-ratio) {
