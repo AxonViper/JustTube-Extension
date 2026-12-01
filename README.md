@@ -39,9 +39,9 @@ I made this for myself so you may not be a fan of all my design decisions, but f
 
 ## Install
 
-**Chrome, Edge, Brave:** Download Link: coming soon
+**Chrome, Edge, Brave, Opera:** https://chromewebstore.google.com/detail/cgjjkbbklbmggcdlmfmdmfenjmonhpjg?utm_source=item-share-cb
 
-**Firefox:** Download Link: coming soon
+**Firefox:** Download link coming soon
 
 ---
 
