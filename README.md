@@ -39,7 +39,7 @@ I made this for myself so you may not be a fan of all my design decisions, but f
 
 ## Install
 
-**Chrome, Edge, Brave, Opera:** https://chromewebstore.google.com/detail/cgjjkbbklbmggcdlmfmdmfenjmonhpjg?utm_source=item-share-cb
+**[Chrome, Edge, Brave, Opera](https://chromewebstore.google.com/detail/cgjjkbbklbmggcdlmfmdmfenjmonhpjg?utm_source=item-share-cb)** (Chromium Browsers)
 
 **Firefox:** Download link coming soon
 
