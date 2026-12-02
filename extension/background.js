@@ -1,6 +1,7 @@
 /*
  * Background script. Gets dislike counts from the Return YouTube Dislike API
- * for the content script, and hands it the waiting music.
+ * for the content script, hands it the waiting music, and opens the settings
+ * page for the small menu.
  *
  * The dislike request is made here because YouTube's page blocks it. Only the
  * video ID is sent, no cookies. The music is read here too: Chrome logs an
@@ -46,6 +47,12 @@ function getLiftMusic() {
 }
 
 api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'jt:open-options') {
+    Promise.resolve(api.runtime.openOptionsPage())
+      .catch(() => api.tabs.create({ url: api.runtime.getURL('options/options.html') }))
+      .then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
+  }
   if (msg?.type === 'jt:lift-music') {
     getLiftMusic().then((data) => sendResponse({ data }));
     return true;

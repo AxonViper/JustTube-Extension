@@ -25,8 +25,18 @@
     }).observe(document.body);
   }
 
-  document.getElementById('open-options').addEventListener('click', () => {
-    api.runtime.openOptionsPage();
+  // Closes only once the settings tab is open: Firefox drops the request if
+  // the menu goes away first.
+  document.getElementById('open-options').addEventListener('click', async () => {
+    try {
+      await api.runtime.sendMessage({ type: 'jt:open-options' });
+    } catch {
+      try {
+        await api.runtime.openOptionsPage();
+      } catch {
+        await api.tabs?.create({ url: api.runtime.getURL('options/options.html') });
+      }
+    }
     if (embedded) tellPage({ close: true });
     else window.close();
   });
