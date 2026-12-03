@@ -12,9 +12,8 @@ A browser extension that makes YouTube calmer, simpler and less cluttered, while
 
 ### Highly customisable! Change the look to what you like best!
 
-<p align="center">
-  <a href="https://discord.gg/67cXpBF9dr"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join our Discord"></a>
-</p>
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O5Y42BQQ6E)
+<a href="https://discord.gg/67cXpBF9dr"><img src="https://img.shields.io/badge/Join_our_Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join our Discord"></a>
 
 I made this for myself so you may not be a fan of all my design decisions, but feel free to leave feedback on what you like.
 
